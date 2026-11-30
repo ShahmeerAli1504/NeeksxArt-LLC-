@@ -6,6 +6,7 @@ import { pics, thumbs, money, requestLink, bundlesFor, finishesFor } from '@/lib
 import { Arrow } from '@/components/icons';
 import TierTable from './TierTable';
 import AddToCart from '@/components/shop/AddToCart';
+import NorthFox from './NorthFox';
 
 export default function ShopCard({ product: p, photos }) {
   const big = photos?.big?.length ? photos.big : pics(p);
@@ -54,6 +55,7 @@ export default function ShopCard({ product: p, photos }) {
             </div>
           </div>
         )}
+        {p.group === 'Tap-to-Connect' && <NorthFox />}
         <div className="shop-ctas">
           {p.special ? (
             <>

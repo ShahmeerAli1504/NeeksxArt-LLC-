@@ -60,7 +60,7 @@ export default function Estimator({ className, ...rest }) {
             </div>
           )}
           {added && !p.special && <small className="est-added">{added} ✓ <Link href="/checkout">Checkout →</Link></small>}
-          <small className="est-fine">Prices are before sales tax and shipping; tax is added at checkout from your ZIP. Free local delivery in Reno &amp; Sparks (the $8 shipping fee applies if weather or an emergency prevents delivery) · $8 flat-rate shipping under $150 · free shipping out of state on $150 and over.</small>
+          <small className="est-fine">Prices are before sales tax and shipping; tax is added at checkout from your ZIP. Free local delivery in Reno &amp; Sparks on orders of $25+ (under $25 ships for $8 flat; the $8 fee also applies if weather or an emergency prevents delivery) · no pickup · $8 flat-rate shipping under $150 · free shipping out of state on $150 and over.</small>
         </div>
       </div>
     </div>

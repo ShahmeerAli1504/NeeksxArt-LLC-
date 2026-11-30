@@ -71,8 +71,8 @@ export default function PolicyPage() {
           <h2 id="shipping">2. Shipping &amp; local delivery</h2>
           <ul>
             <li>
-              <strong>Free local delivery in Reno &amp; Sparks.</strong>
-              {" "}Choose local delivery at checkout for any Reno or Sparks address. If weather, a family emergency or something similar means we can&apos;t deliver, we&apos;ll ship your order instead and the standard ${(CHECKOUT.shipping.flatCents / 100).toFixed(2)} shipping fee applies.
+              <strong>Free local delivery in Reno &amp; Sparks on orders of ${CHECKOUT.delivery.minCents / 100} and over.</strong>
+              {" "}Choose local delivery at checkout for any Reno or Sparks address. The ${CHECKOUT.delivery.minCents / 100} is your product subtotal before any discount. Local orders under ${CHECKOUT.delivery.minCents / 100} ship for a flat ${(CHECKOUT.shipping.flatCents / 100).toFixed(0)}. We don&apos;t offer pickup for online orders. If weather, a family emergency or something similar means we can&apos;t deliver, we&apos;ll ship your order instead and the standard ${(CHECKOUT.shipping.flatCents / 100).toFixed(2)} shipping fee applies.
             </li>
             <li>
               <strong>${(CHECKOUT.shipping.flatCents / 100).toFixed(0)} flat-rate shipping</strong>

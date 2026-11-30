@@ -2,7 +2,7 @@ import Checkout from '@/components/shop/Checkout';
 
 export const metadata = {
   title: 'Checkout | NeeksxArt',
-  description: 'Review your NeeksxArt order, choose pickup, local delivery or shipping, and pay securely.',
+  description: 'Review your NeeksxArt order, choose free Reno/Sparks delivery or shipping, and pay securely.',
   robots: { index: false }
 };
 

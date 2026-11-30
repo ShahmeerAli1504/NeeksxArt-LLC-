@@ -160,6 +160,7 @@
 .co-services,.co-plans{grid-template-columns:1fr 1fr}
 .co-method,.co-services label,.co-plans label{position:relative;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;background:var(--paper);transition:border-color .15s,background .15s}
 .co-method input,.co-services input,.co-plans input{position:absolute;opacity:0;pointer-events:none}
+.co-method.off{opacity:.55;cursor:not-allowed;border-style:dashed}
 .co-method.on,.co-services label.on,.co-plans label.on{border-color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--ink)}
 .co-method b,.co-services b,.co-plans b{font-size:.95rem}
 .co-method small,.co-services small,.co-plans small{color:var(--text-soft);font-size:.8rem}
@@ -233,6 +234,38 @@ input[aria-invalid="true"]{border-color:#b91c1c}
 .qp-chips button{position:relative}
 .qp-chips:has(.qp-deal){row-gap:14px;padding-top:6px}
 .qp-deal{position:absolute;top:-9px;right:-6px;background:var(--mustard);color:#0b0b0b;font-style:normal;font-size:.62rem;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;transform:rotate(4deg);box-shadow:0 1px 0 rgba(0,0,0,.25);white-space:nowrap}
+/* Cyber Monday (homepage banner + section, only while the code runs) */
+.cm-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:10px 18px;background:var(--mustard);color:#0b0b0b;text-decoration:none;text-align:center;font-weight:700;font-size:.92rem}
+.cm-banner b{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.15rem;letter-spacing:.03em}
+.cm-banner code{background:#0b0b0b;color:var(--mustard);padding:2px 7px;border-radius:6px;font-weight:800;letter-spacing:.04em}
+.cm-banner small{font-size:.8rem;opacity:.8}
+.cm-banner:hover{background:var(--orange-deep)}
+.cm-banner + .hero{padding-top:60px}
+.cm-section .cm-code{background:var(--mustard);color:#0b0b0b;padding:1px 8px;border-radius:6px;letter-spacing:.04em}
+.cm-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 18px}
+.cm-tier{border:1.5px solid var(--mustard);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:4px}
+.cm-tier strong{font-family:var(--display);font-weight:400;font-size:clamp(2rem,5vw,3rem);line-height:1;color:var(--mustard);text-transform:uppercase}
+.cm-tier span{color:var(--cream-soft);font-weight:700}
+.cm-examples{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px;color:var(--cream-soft)}
+.cm-examples b{color:var(--paper)}
+.cm-fine{font-size:.82rem;color:var(--cream-soft);margin-bottom:22px}
+@media (max-width:620px){.cm-tiers{grid-template-columns:1fr}}
+/* North Fox Digital sponsor block on Tap-to-Connect product cards */
+/* white card: the logo file has white corners around its black circle, so it sits on white as supplied */
+.nf{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;color:var(--ink)}
+.nf-head{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+.nf-head img{width:72px;height:72px;flex:none;display:block}
+.nf-head b{display:block;font-size:.95rem}
+.nf-head small{display:block;color:var(--text-soft);font-size:.75rem}
+.nf-head:hover b{text-decoration:underline}
+.nf details{margin-top:10px}
+.nf summary{cursor:pointer;font-weight:800;font-size:.85rem;color:var(--accent-text)}
+.nf ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
+.nf li{border-top:1px solid var(--line);padding-top:10px;font-size:.85rem;line-height:1.45}
+.nf li s{color:var(--text-soft)}
+.nf li a{color:var(--accent-text);font-weight:700}
+.nf-ref{display:inline-block;background:var(--mustard);color:#0b0b0b;padding:1px 7px;border-radius:5px;font-weight:800;letter-spacing:.03em}
+.nf-fine{display:block;margin-top:8px;font-size:.75rem;color:var(--text-soft)}
 .atc-deal{display:block;margin-top:6px;font-size:.78rem;font-weight:700}
 .atc-deal b{background:var(--mustard);color:#0b0b0b;padding:1px 6px;border-radius:5px;letter-spacing:.03em}
 .co-explain summary{cursor:pointer;color:var(--accent-text);font-size:.78rem;font-weight:800;list-style:none}

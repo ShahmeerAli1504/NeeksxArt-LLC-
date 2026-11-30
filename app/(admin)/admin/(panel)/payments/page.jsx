@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin-auth';
 import { listOrders } from '@/lib/shop-orders';
 import { setShopStatus, collectBalance, refundOrder, deleteDemoOrders } from '@/lib/shop-actions';
-import { fmt, CHECKOUT, LARGE_ORDER } from '@/lib/checkout';
+import { fmt, CHECKOUT, LARGE_ORDER, promoTiers } from '@/lib/checkout';
 import { paymentsMode, squareEnv } from '@/lib/payments';
 import { signedUrls, BUCKETS } from '@/lib/supabase/admin';
 import { photoSpec } from '@/lib/shop-photos';
@@ -110,12 +110,12 @@ export default async function PaymentsPage({ searchParams }) {
         <details className="pay-rules">
           <summary>How checkout calculates delivery, tax and fees</summary>
           <ul>
-            <li><b>Free local delivery:</b> Reno &amp; Sparks ZIP codes. If we can&apos;t deliver (weather, emergency), the order ships under the normal terms.</li>
+            <li><b>Free local delivery:</b> Reno &amp; Sparks ZIP codes, orders of {fmt(CHECKOUT.delivery.minCents)}+ in products (before discounts). Under {fmt(CHECKOUT.delivery.minCents)} they ship at the flat rate. No pickup. If we can&apos;t deliver (weather, emergency), the order ships under the normal terms.</li>
             <li><b>Shipping:</b> {fmt(CHECKOUT.shipping.flatCents)} flat rate under {fmt(CHECKOUT.shipping.freeOverCents)} · free on out-of-state orders of {fmt(CHECKOUT.shipping.freeOverCents)} and over (merchandise subtotal before tax; {CHECKOUT.shipping.noFreeStates.join(' & ')} excluded).</li>
             <li><b>Sales tax</b> on products only: {CHECKOUT.tax.zones.map(z => `${z.label} ${pct(z.rate)}`).join(' · ')} · other NV {pct(CHECKOUT.tax.nevadaDefault.rate)} · out of state 0%.</li>
             <li><b>Payment:</b> every online order is paid in full at checkout. Customers ordering {LARGE_ORDER}+ are asked to email {CHECKOUT.largeOrder.email} first (invoice those through Square).</li>
             {CHECKOUT.promos.map(p => (
-              <li key={p.code}><b>Code {p.code}:</b> {pct(p.pct)} off products on orders of {fmt(p.minCents)}+ (before shipping &amp; tax), {new Date(p.starts).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric' })} – {p.endsLabel}. Tax is charged on the discounted amount; shipping isn&apos;t discounted.</li>
+              <li key={p.code}><b>Code {p.code}{p.aliases ? ` (also ${p.aliases.join(' / ')})` : ''}:</b> {promoTiers(p).map(([m, r]) => `${pct(r)} off on ${fmt(m)}+`).join(' · ')} in products (subtotal before discount, shipping &amp; tax), {new Date(p.starts).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric' })} – {p.endsLabel}. Tax is charged on the discounted amount; shipping isn&apos;t discounted.</li>
             ))}
             <li><b>Square fee:</b> {pct(CHECKOUT.square.pct)} + {fmt(CHECKOUT.square.fixedCents)} on each card payment, paid by NeeksxArt.</li>
             <li className="pay-muted">All of these are set in <code>lib/checkout.js</code>. Confirm the tax rates before going live.</li>

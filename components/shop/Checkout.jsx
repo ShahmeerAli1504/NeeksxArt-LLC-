@@ -1,6 +1,6 @@
 'use client';
 // Checkout. Shows exactly how the total is built: tiered product pricing,
-// delivery: free Reno/Sparks local delivery, or $8 flat-rate shipping (free out of state at $150 and over) and Nevada sales tax.
+// delivery: free Reno/Sparks local delivery on orders of $25+ (no pickup), or $8 flat-rate shipping (free out of state at $150 and over) and Nevada sales tax.
 // Every order is paid in full. With Square keys set (see lib/payments.js) the card is entered in Square's
 // own secure field and charged through Square; without them it's a demo form that accepts any card.
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -34,7 +34,7 @@ function Ask({ id, def, value, onChange }) {
 }
 
 const METHODS = [
-  { id: 'delivery', title: 'Free local delivery', sub: 'Reno & Sparks addresses' },
+  { id: 'delivery', title: 'Free local delivery', sub: `Reno & Sparks · orders of ${fmt(CHECKOUT.delivery.minCents)}+` },
   { id: 'shipping', title: 'Shipping', sub: `${fmt(CHECKOUT.shipping.flatCents)} flat rate · free out of state at ${fmt(CHECKOUT.shipping.freeOverCents)} and over` }
 ];
 
@@ -96,6 +96,9 @@ export default function Checkout() {
   const q = useMemo(() => quote({ items, method, zip: c.zip, state: c.state, code }), [items, method, c.zip, c.state, code]);
   const applyCode = () => setCode(codeInput.trim().toUpperCase());
   const removeCode = () => { setCode(''); setCodeInput(''); };
+  // free local delivery starts at $25 in products (before any discount); below that the order ships
+  const deliveryOk = q.subtotal >= CHECKOUT.delivery.minCents;
+  useEffect(() => { if (ready && q.lines.length && !deliveryOk && method === 'delivery') setMethod('shipping'); }, [ready, q.lines.length, deliveryOk, method]);
   const bigEmail = CHECKOUT.largeOrder.email;
   const set = k => e => setC(v => ({ ...v, [k]: e.target.value }));
   // iPhone Safari AutoFill can drop an address into the fields without telling React, which leaves
@@ -255,17 +258,23 @@ export default function Checkout() {
         <fieldset className="co-step">
           <legend><span>2</span> How do you want it?</legend>
           <div className="co-methods co-methods-2" role="radiogroup">
-            {METHODS.map(m => (
-              <label key={m.id} className={'co-method' + (method === m.id ? ' on' : '')}>
-                <input type="radio" name="method" value={m.id} checked={method === m.id} onChange={() => setMethod(m.id)} />
-                <b>{m.title}</b><small>{m.sub}</small>
-              </label>
-            ))}
+            {METHODS.map(m => {
+              const off = m.id === 'delivery' && !deliveryOk;
+              return (
+                <label key={m.id} className={'co-method' + (method === m.id ? ' on' : '') + (off ? ' off' : '')}>
+                  <input type="radio" name="method" value={m.id} checked={method === m.id} disabled={off} onChange={() => setMethod(m.id)} />
+                  <b>{m.title}</b><small>{off ? `Add ${fmt(CHECKOUT.delivery.minCents - q.subtotal)} more to unlock` : m.sub}</small>
+                </label>
+              );
+            })}
           </div>
 
-          {method === 'delivery' && <p className="co-hint co-note"><b>Free in Reno &amp; Sparks.</b> {CHECKOUT.delivery.note}</p>}
+          {method === 'delivery' && <p className="co-hint co-note"><b>Free in Reno &amp; Sparks on orders of {fmt(CHECKOUT.delivery.minCents)}+.</b> No pickup. {CHECKOUT.delivery.note}</p>}
           {method === 'shipping' && (
-            <p className="co-hint co-note">{SHIPPING_SUMMARY.shipping}. {SHIPPING_SUMMARY.free}. {SHIPPING_SUMMARY.time}.</p>
+            <p className="co-hint co-note">
+              {!deliveryOk && <><b>Reno &amp; Sparks orders under {fmt(CHECKOUT.delivery.minCents)} ship for {fmt(CHECKOUT.shipping.flatCents)} flat.</b> Free local delivery starts at {fmt(CHECKOUT.delivery.minCents)} (before discounts). </>}
+              {SHIPPING_SUMMARY.shipping}. {SHIPPING_SUMMARY.free}. {SHIPPING_SUMMARY.time}.
+            </p>
           )}
 
           {(
@@ -394,6 +403,7 @@ export default function Checkout() {
             {q.discount.status && q.discount.status !== 'applied' && (
               <small className={'co-code-msg' + (q.discount.status === 'below_min' ? '' : ' bad')} role="status">{q.discount.message}</small>
             )}
+            {q.discount.status === 'applied' && q.discount.upsell && <small className="co-code-msg" role="status">{q.discount.upsell}</small>}
           </div>
           <dl className="co-totals">
             <dt>Subtotal</dt><dd>{fmt(q.subtotal)}</dd>
