@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Arrow } from '@/components/icons';
 import CartLink from '@/components/shop/CartLink';
+import { CyberBanner } from '@/components/promo/CyberWeek';
 
 const NAV = [
   ['/', 'Home'],
@@ -39,6 +40,7 @@ export default function Header() {
 
   return (
     <header className={cls}>
+      <CyberBanner />
       <nav className="wrap nav" aria-label="Main">
         <Link href="/" className="brand" aria-label="NeeksxArt home">
           <img className="logo-dark" src="/brand/neeksxart-logo-black.png" alt="Neeks Art" width="1020" height="750" />

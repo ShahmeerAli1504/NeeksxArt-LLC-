@@ -1,8 +1,8 @@
 'use client';
-// Cyber Week banner + section for the homepage. Both read the CYBERWEEK promo in lib/checkout.js
+// Cyber Week banner (top of every page, inside the site header) + section for the homepage. Both read the CYBERWEEK promo in lib/checkout.js
 // and only show while it's running (checked on the visitor's clock, since the homepage is prerendered).
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CHECKOUT, promoTiers, promoPct, fmt, productById } from '@/lib/checkout';
 import { totalFor } from '@/lib/catalog';
 
@@ -31,24 +31,27 @@ const EXAMPLES = [['mag25', 4], ['mag25', 10], ['mag25', 25]].map(([id, qty]) =>
   return { label: `${qty} × ${p.name}`, before, rate, after: before - Math.round(before * rate) };
 });
 
+/** Sale strip at the top of the fixed site header, on every page. While it shows, <html> gets the
+    `cm-on` class and `--cm-h` (the strip's height) so page content moves down to clear it. */
 export function CyberBanner() {
   const on = useCyber();
-  // the site header is fixed: start the banner just below it (its height differs on phones and desktop)
-  const [top, setTop] = useState(0);
+  const ref = useRef(null);
   useEffect(() => {
-    if (!on) return;
-    const fit = () => { if (window.scrollY < 10) setTop(document.querySelector('.site-header')?.offsetHeight || 0); };
+    const root = document.documentElement;
+    if (!on) { root.classList.remove('cm-on'); return; }
+    const fit = () => root.style.setProperty('--cm-h', (ref.current?.offsetHeight || 0) + 'px');
+    root.classList.add('cm-on');
     fit();
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    return () => { window.removeEventListener('resize', fit); root.classList.remove('cm-on'); };
   }, [on]);
   if (!on) return null;
   return (
-    <a className="cm-banner" href="#cyber-week" style={{ marginTop: top }}>
+    <Link ref={ref} className="cm-banner" href="/#cyber-week">
       <b>Cyber Week</b>
       <span>{pctOf(promoTiers(CYBER)[0][1])}–{pctOf(promoTiers(CYBER).at(-1)[1])} off online orders with code <code>{CYBER.code}</code></span>
-      <small>Mon, Nov 30 – Fri, Dec 4 · ends Friday 11:59 PM PST</small>
-    </a>
+      <small>Mon, Nov 30 – Fri, Dec 4 · ends Friday 11:59 PM PST (Reno time)</small>
+    </Link>
   );
 }
 

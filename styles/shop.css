@@ -240,7 +240,15 @@ input[aria-invalid="true"]{border-color:#b91c1c}
 .cm-banner code{background:#0b0b0b;color:var(--mustard);padding:2px 7px;border-radius:6px;font-weight:800;letter-spacing:.04em}
 .cm-banner small{font-size:.8rem;opacity:.8}
 .cm-banner:hover{background:var(--orange-deep)}
-.cm-banner + .hero{padding-top:60px}
+/* the strip sits at the very top of the fixed header, on every page; content moves down by its height */
+.site-header .cm-banner{margin:-10px 0 10px;padding:8px 16px;transition:margin .3s}
+.site-header.scrolled .cm-banner{margin:-6px 0 6px}
+html.cm-on main{padding-top:var(--cm-h,0px)}
+@media (max-width:620px){
+  .cm-banner{gap:2px 8px;font-size:.78rem;line-height:1.3}
+  .cm-banner b{font-size:1rem}
+  .cm-banner small{flex-basis:100%;font-size:.72rem}
+}
 .cm-section .cm-code{background:var(--mustard);color:#0b0b0b;padding:1px 8px;border-radius:6px;letter-spacing:.04em}
 .cm-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 18px}
 .cm-tier{border:1.5px solid var(--mustard);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:4px}

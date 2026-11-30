@@ -6,7 +6,7 @@ import { startingPrice } from '@/lib/catalog';
 import ReviewsSection from '@/components/reviews/ReviewsSection';
 import { pageMeta, webPage, productList } from '@/lib/seo';
 import JsonLd from '@/components/JsonLd';
-import { CyberBanner, CyberSection } from '@/components/promo/CyberWeek';
+import { CyberSection } from '@/components/promo/CyberWeek';
 
 // reviews update from the dashboard; refreshed on approval and every 10 minutes
 export const revalidate = 600;
@@ -21,7 +21,6 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={[webPage({ type: 'WebPage', name: metadata.title.absolute, description: metadata.description, path: '/' }), productList()]} />
-      <CyberBanner />
       <section className="hero dark grain">
         <div className="hero-bg-word" aria-hidden="true">Neeks</div>
         <div className="wrap hero-grid">
