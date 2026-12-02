@@ -8,7 +8,7 @@ export const NORTH_FOX = {
   referral: 'NeeksxArt',
   addons: [
     { name: 'Custom Digital Business Card', price: 797, publicPrice: 897, url: 'https://northfoxdigital.live/digital-business-card' },
-    { name: 'Marketing Funnel System', price: 1197, publicPrice: 1297 }
+    { name: 'Marketing Funnel System', price: 1197, publicPrice: 1297, url: 'https://northfoxdigital.live/marketing-funnel-system' }
   ]
 };
 
