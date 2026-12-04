@@ -35,7 +35,8 @@ const POSTER_ROWS = [
   { id: 'std', lines: [['square', '2.5" Magnets &'], ['round', '2.25" Keychains']], match: only('magnet', false) },
   { id: 'mini', lines: [['mini', 'Mini Keychains']], match: only('keychain15', false) },
   { id: 'tap', lines: [['round', '2.25" Tap-to-Connect']], match: only('keychain', true) },
-  { id: 'tapmini', lines: [['mini', 'Mini Tap-to-Connect']], match: only('keychain15', true) }
+  { id: 'tapmini', lines: [['mini', 'Mini Tap-to-Connect']], match: only('keychain15', true) },
+  { id: 'btn', lines: [['round', '2.25" Buttons']], match: only('button', false) }
 ];
 const priceFor = (match, n) => BUNDLES.find(b => match(b) && b.items.length === n)?.price || '—';
 
