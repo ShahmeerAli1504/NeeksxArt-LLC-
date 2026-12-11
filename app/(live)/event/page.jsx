@@ -75,7 +75,7 @@ export default async function EventPage() {
               {" "}Pick your pack
             </h2>
             <div className="ev-tabs" id="packTabs" role="tablist" aria-label="Product categories"></div>
-            <div className="packs" id="bundleList" role="tabpanel"></div>
+            <div className="ev-packs" id="bundleList" role="tabpanel"></div>
             <p className="ev-tax-note" id="packNote">
               {popup.taxRate > 0 ? `Prices include sales tax (${popup.taxRate}%). ` : ''}Want more than one? Tap + on a pack, or pick packs from other tabs. Everything goes in one order.
             </p>
