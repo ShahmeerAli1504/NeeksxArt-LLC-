@@ -110,7 +110,7 @@ export default async function PaymentsPage({ searchParams }) {
         <details className="pay-rules">
           <summary>How checkout calculates delivery, tax and fees</summary>
           <ul>
-            <li><b>Free local delivery:</b> Reno &amp; Sparks ZIP codes, orders of {fmt(CHECKOUT.delivery.minCents)}+ in products (before discounts). Under {fmt(CHECKOUT.delivery.minCents)} they ship at the flat rate. No pickup. If we can&apos;t deliver (weather, emergency), the order ships under the normal terms.</li>
+            <li><b>Free local delivery:</b> Reno &amp; Sparks ZIP codes, orders of {fmt(CHECKOUT.delivery.minCents)}+ in products (before discounts). Under {fmt(CHECKOUT.delivery.minCents)} local delivery is {fmt(CHECKOUT.delivery.feeCents)} flat (no minimum order). No pickup. If we can&apos;t deliver (weather, emergency), the order ships under the normal terms.</li>
             <li><b>Shipping:</b> {fmt(CHECKOUT.shipping.flatCents)} flat rate under {fmt(CHECKOUT.shipping.freeOverCents)} · free on out-of-state orders of {fmt(CHECKOUT.shipping.freeOverCents)} and over (merchandise subtotal before tax; {CHECKOUT.shipping.noFreeStates.join(' & ')} excluded).</li>
             <li><b>Sales tax</b> on products only: {CHECKOUT.tax.zones.map(z => `${z.label} ${pct(z.rate)}`).join(' · ')} · other NV {pct(CHECKOUT.tax.nevadaDefault.rate)} · out of state 0%.</li>
             <li><b>Payment:</b> every online order is paid in full at checkout. Customers ordering {LARGE_ORDER}+ are asked to email {CHECKOUT.largeOrder.email} first (invoice those through Square).</li>

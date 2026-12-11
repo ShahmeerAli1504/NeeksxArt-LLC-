@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { media } from '@/lib/media';
-import { BundleCards } from '@/components/popup/BundleCards';
+import LivePacks from '@/components/popup/LivePacks';
 import TryQr from '@/components/popup/TryQr';
 import LiveOrderLink, { LiveOnly } from '@/components/popup/LiveOrderLink';
 import { pageMeta, webPage, breadcrumbs, service } from '@/lib/seo';
@@ -28,7 +28,7 @@ export default function EventsPage() {
               <span className="script">in minutes.</span>
             </h1>
             <p className="lead reveal d2">
-              Catch us at a pop-up: scan the QR code, pick a bundle pack, upload photos straight from your camera roll, and walk away with custom magnets and keychains in 10–15 minutes.
+              Catch us at a pop-up: scan the QR code, pick your packs, upload photos straight from your camera roll, pay by card or cash, and walk away with custom magnets and keychains in 10–15 minutes.
             </p>
             <div className="hero-ctas reveal d3">
               <LiveOrderLink className="btn btn-orange">
@@ -80,7 +80,7 @@ export default function EventsPage() {
             </div>
             <div className="step reveal d1">
               <h3>Pick a pack</h3>
-              <p>Choose a bundle: 1, 3, 6 or 9 photo magnets ($7.99–$53.99), or a keychain pack.</p>
+              <p>Choose magnets, keychains, buttons or Tap-to-Connect: singles or 3, 6 and 9 packs. Combine as many as you like in one order.</p>
             </div>
             <div className="step reveal d2">
               <h3>Upload</h3>
@@ -88,7 +88,7 @@ export default function EventsPage() {
             </div>
             <div className="step reveal d3">
               <h3>Pick up</h3>
-              <p>Get an order number, grab a drink, and pick up your pack in about 10–15 minutes.</p>
+              <p>Pay by card on your phone or with cash at the booth, get one order number, and pick up in about 10–15 minutes.</p>
             </div>
           </div>
         </div>
@@ -105,7 +105,7 @@ export default function EventsPage() {
             </div>
             <p className="lead reveal d2">Packs and pricing can change by event. Ask at the booth for today's lineup.</p>
           </div>
-          <BundleCards className="pop-bundles" id="popBundles" />
+          <LivePacks className="pop-bundles" />
         </div>
       </section>
       <section className="pad dark grain">

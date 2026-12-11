@@ -22,7 +22,7 @@ export default function Footer() {
           <div>
             <h4>Shop</h4>
             <ul>
-              <li><Link href="/magnets">Standard Custom Magnets</Link></li>
+              <li><Link href="/catalog/magnets">Custom Magnets</Link></li>
               <li><Link href="/catalog">Catalog</Link></li>
               <li><Link href="/pricing">Estimate Pricing</Link></li>
               <li><Link href="/favors">Events &amp; Party Favors</Link></li>

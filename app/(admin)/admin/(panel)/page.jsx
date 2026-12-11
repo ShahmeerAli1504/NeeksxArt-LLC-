@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin-auth';
 import { supabaseAdmin, signedUrls, BUCKETS } from '@/lib/supabase/admin';
-import { setOrderStatus } from '@/lib/admin-actions';
+import { setOrderStatus, markCashPaid } from '@/lib/admin-actions';
+import { payState } from '@/lib/live-pay';
 import { STATUS_LABEL } from '@/lib/bundles';
 import { pieceKind } from '@/lib/print-sheet-core';
 import AutoRefresh from '@/components/admin/AutoRefresh';
@@ -108,7 +109,7 @@ export default async function OrdersPage({ searchParams }) {
           : <p className="adm-empty">No orders here yet.</p>)}
 
         <div className="adm-orders">
-          {(orders || []).map(o => (
+          {(orders || []).map(o => { const pay = payState(o.price); return (
             <article key={o.id} className={`adm-order st-${o.status}`}>
               <div className="adm-order-head">
                 <div>
@@ -117,6 +118,19 @@ export default async function OrdersPage({ searchParams }) {
                 </div>
                 <span className="adm-pill">{STATUS_LABEL[o.status] || o.status}</span>
               </div>
+              {pay.state === 'paid' && <p className="adm-pay adm-pay-paid">PAID by card · {pay.amount}</p>}
+              {pay.state === 'collected' && <p className="adm-pay adm-pay-paid">PAID in cash · {pay.amount}</p>}
+              {pay.state === 'cash' && (
+                <div className="adm-pay adm-pay-cash">
+                  <b>CASH — collect {pay.amount || 'at the booth'}</b>
+                  {o.status !== 'cancelled' && (
+                    <form action={markCashPaid}>
+                      <input type="hidden" name="id" value={o.id} />
+                      <button className="adm-link" type="submit">Cash collected ✓</button>
+                    </form>
+                  )}
+                </div>
+              )}
               {o.sheet_path && urls[o.sheet_path] && (
                 <a href={urls[o.sheet_path]} target="_blank" rel="noopener" className="adm-sheet"><img src={urls[o.sheet_path]} alt={`Overview of ${o.order_id}`} /></a>
               )}
@@ -168,7 +182,7 @@ export default async function OrdersPage({ searchParams }) {
                 )}
               </div>
             </article>
-          ))}
+          ); })}
         </div>
       </div>
     </>

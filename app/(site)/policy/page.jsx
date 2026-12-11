@@ -36,7 +36,7 @@ export default function PolicyPage() {
           <ul>
             <li>
               <strong>Online orders:</strong>
-              {" "}you upload and crop your photos at checkout. There&apos;s no proof step: we print exactly what you crop, so check every photo before you pay.
+              {" "}you upload and crop your photos once, in the Merch Studio, and that crop is the print file. There&apos;s no proof step: we print exactly what you crop, so check every photo before you pay.
             </li>
             <li>
               <strong>Custom &amp; bulk orders</strong>
@@ -72,7 +72,7 @@ export default function PolicyPage() {
           <ul>
             <li>
               <strong>Free local delivery in Reno &amp; Sparks on orders of ${CHECKOUT.delivery.minCents / 100} and over.</strong>
-              {" "}Choose local delivery at checkout for any Reno or Sparks address. The ${CHECKOUT.delivery.minCents / 100} is your product subtotal before any discount. Local orders under ${CHECKOUT.delivery.minCents / 100} ship for a flat ${(CHECKOUT.shipping.flatCents / 100).toFixed(0)}. We don&apos;t offer pickup for online orders. If weather, a family emergency or something similar means we can&apos;t deliver, we&apos;ll ship your order instead and the standard ${(CHECKOUT.shipping.flatCents / 100).toFixed(2)} shipping fee applies.
+              {" "}Choose local delivery at checkout for any Reno or Sparks address. The ${CHECKOUT.delivery.minCents / 100} is your product subtotal before any discount. Local delivery under ${CHECKOUT.delivery.minCents / 100} is a flat ${(CHECKOUT.delivery.feeCents / 100).toFixed(0)} (there is no minimum order). We don&apos;t offer pickup for online orders. If weather, a family emergency or something similar means we can&apos;t deliver, we&apos;ll ship your order instead and the standard ${(CHECKOUT.shipping.flatCents / 100).toFixed(2)} shipping fee applies.
             </li>
             <li>
               <strong>${(CHECKOUT.shipping.flatCents / 100).toFixed(0)} flat-rate shipping</strong>

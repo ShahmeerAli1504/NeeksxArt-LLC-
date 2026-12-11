@@ -69,7 +69,7 @@ export async function POST(req) {
     return NextResponse.json({ error: 'Online ordering is down for a moment, and nothing was charged. Please try again shortly or email us.' }, { status: 503 });
   }
 
-  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 50).map(i => ({ id: clean(i.id, 40), qty: parseInt(i.qty, 10) || 0 })).filter(i => i.qty > 0);
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 50).map(i => ({ id: clean(i.id, 40), qty: parseInt(i.qty, 10) || 0, mylar: i.mylar === true })).filter(i => i.qty > 0);
   if (!items.length) return bad('Your cart is empty.');
   const method = b.method === 'delivery' ? 'delivery' : 'shipping';
   const customer = { name: clean(b.customer?.name, 120), email: clean(b.customer?.email, 160).toLowerCase(), phone: clean(b.customer?.phone, 40) };

@@ -2,7 +2,7 @@
 // so the guest's phone uploads photos straight to Supabase Storage (no 4.5 MB request limit).
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, BUCKETS } from '@/lib/supabase/admin';
-import { POPUP } from '@/lib/bundles';
+import { POPUP, MAX_LIVE_PIECES } from '@/lib/bundles';
 import { emailConfigured } from '@/lib/email';
 import { getPopup } from '@/lib/popup';
 import { isAdmin } from '@/lib/admin-auth';
@@ -20,7 +20,7 @@ export async function POST(req) {
   let b;
   try { b = await req.json(); } catch { b = {}; }
   const count = Math.round(Number(b?.count));
-  if (!(count >= 1 && count <= 12)) return NextResponse.json({ ok: false, error: 'Bad photo count' }, { status: 400 });
+  if (!(count >= 1 && count <= MAX_LIVE_PIECES)) return NextResponse.json({ ok: false, error: 'Bad photo count' }, { status: 400 });
   // only while a pop-up is live (staff can still run a preview order)
   const popup = await getPopup();
   if (!popup.live && !(await isAdmin())) return NextResponse.json({ ok: false, error: 'Live ordering is closed. It opens during NeeksxArt pop-up events.' }, { status: 403 });

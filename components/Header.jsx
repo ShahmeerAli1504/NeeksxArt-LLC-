@@ -9,7 +9,6 @@ import { CyberBanner } from '@/components/promo/CyberWeek';
 
 const NAV = [
   ['/', 'Home'],
-  ['/magnets', 'Standard Custom Magnets'],
   ['/catalog', 'Catalog'],
   ['/favors', 'Events & Party Favors'],
   ['/pricing', 'Estimate Pricing'],
@@ -27,6 +26,17 @@ export default function Header() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // publish the header's real height (it changes with the promo strip and on scroll) so sticky bars
+  // like the catalog sub-tabs and the studio preview sit right under it
+  useEffect(() => {
+    const el = document.querySelector('.site-header');
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const set = () => document.documentElement.style.setProperty('--hdr-h', `${Math.round(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = new ResizeObserver(set); ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   // close the mobile menu whenever the route changes
@@ -48,7 +58,7 @@ export default function Header() {
         </Link>
         <div className={'nav-links' + (open ? ' open' : '')} id="nav-links">
           {NAV.map(([href, label]) => (
-            <Link key={href} href={href} className={pathname === href ? 'active' : undefined} onClick={() => setOpen(false)}>
+            <Link key={href} href={href} className={pathname === href || (href !== '/' && pathname?.startsWith(href + '/')) ? 'active' : undefined} onClick={() => setOpen(false)}>
               {label}
             </Link>
           ))}

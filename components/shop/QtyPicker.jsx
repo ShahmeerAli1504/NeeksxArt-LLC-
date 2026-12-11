@@ -1,60 +1,51 @@
 'use client';
-// Quantity chooser for online orders: the single price (e.g. 1–9 pieces) or one bundle pack.
-// Bundles are sold only at their exact quantity; anything else is an email / DM order.
-import { money, singleTier, bundlesFor, bundleAt } from '@/lib/catalog';
+// Quantity for online orders: any number from 1 to 100 (bigger tiers like 250 at their exact quantity),
+// priced at the tier it reaches. Quick-pick chips for the common amounts, plus a typed custom quantity.
+import { useEffect, useState } from 'react';
+import { money, unitFor, quickQtys, isOrderableQty, MAX_CUSTOM_QTY, nextTierFor } from '@/lib/catalog';
 import usePromo from './usePromo';
 import { promoPct } from '@/lib/checkout';
 
-/** variant="chips" (catalog, pricing) or "select" (compact, checkout lines) */
-export default function QtyPicker({ product: p, value, onChange, variant = 'chips', label }) {
+export default function QtyPicker({ product: p, value, onChange, label, extraEach = 0, extraLabel = '' }) {
   const promo = usePromo();
-  const single = singleTier(p);
-  const bundles = bundlesFor(p);
-  const isPack = !!bundleAt(p, value);
-  const singleQty = isPack ? 1 : Math.min(single.max, Math.max(1, value || 1));
-
-  if (variant === 'select') {
-    return (
-      <select className="qp-select" value={value} aria-label={label || `Quantity of ${p.name}`} onChange={e => onChange(parseInt(e.target.value, 10))}>
-        <optgroup label={`Single price · ${money(single.each)} each`}>
-          {Array.from({ length: single.max }, (_, i) => i + 1).map(n => (
-            <option key={n} value={n}>{n} × {money(single.each)} = {money(n * single.each)}</option>
-          ))}
-        </optgroup>
-        {bundles.length > 0 && (
-          <optgroup label="Bundle packs">
-            {bundles.map(b => <option key={b.qty} value={b.qty}>{b.qty}-pack · {money(b.price)} ({money(b.each)} each)</option>)}
-          </optgroup>
-        )}
-      </select>
-    );
-  }
-
-  // packs that reach the running code's minimum on their own get a "% off" sticker (the tier that pack alone reaches)
-  const dealPct = b => (promo ? Math.round(promoPct(promo, Math.round(b.price * 100)) * 100) : 0);
+  const [typed, setTyped] = useState(String(value || 1));
+  useEffect(() => setTyped(String(value || 1)), [value]);
+  const set = q => { if (isOrderableQty(p, q)) onChange(q); };
+  const commit = () => {
+    const n = Math.round(Number(typed));
+    if (isOrderableQty(p, n)) onChange(n);
+    else { const c = Math.max(1, Math.min(MAX_CUSTOM_QTY, n || 1)); onChange(c); setTyped(String(c)); }
+  };
+  const next = nextTierFor(p, value);
+  // quantities that reach the running code's minimum on their own get a "% off" sticker
+  const dealPct = q => (promo ? Math.round(promoPct(promo, Math.round(q * unitFor(p, q) * 100)) * 100) : 0);
+  const big = !(value >= 1 && value <= MAX_CUSTOM_QTY);
 
   return (
     <div className="qp" role="group" aria-label={label || `Quantity for ${p.name}`}>
       <div className="qp-chips">
-        <button type="button" className={!isPack ? 'on' : ''} aria-pressed={!isPack} onClick={() => onChange(singleQty)}>
-          <b>Single</b><small>{money(single.each)} each</small>
-        </button>
-        {bundles.map(b => (
-          <button type="button" key={b.qty} className={value === b.qty ? 'on' : ''} aria-pressed={value === b.qty} onClick={() => onChange(b.qty)}>
-            <b>{b.qty}-pack</b><small>{money(b.price)}</small>
-            {dealPct(b) > 0 && <i className="qp-deal" aria-label={`${dealPct(b)}% off with code ${promo.code}`}>{dealPct(b)}% off</i>}
+        {quickQtys(p).map(q => (
+          <button type="button" key={q} className={value === q ? 'on' : ''} aria-pressed={value === q} onClick={() => set(q)}>
+            <b>{q === 1 ? 'Single' : q}</b><small>{money(unitFor(p, q))} each</small>
+            {dealPct(q) > 0 && <i className="qp-deal" aria-label={`${dealPct(q)}% off with code ${promo.code}`}>{dealPct(q)}% off</i>}
           </button>
         ))}
       </div>
-      {!isPack && single.max > 1 && (
-        <label className="atc-qty qp-step">
-          <span className="sr-only">How many singles</span>
-          <button type="button" aria-label="Fewer" disabled={singleQty <= 1} onClick={() => onChange(singleQty - 1)}>−</button>
-          <output>{singleQty}</output>
-          <button type="button" aria-label="More" disabled={singleQty >= single.max} onClick={() => onChange(singleQty + 1)}>+</button>
-          <small>up to {single.max}</small>
+      <div className="atc-qty qp-step">
+        <button type="button" aria-label="One fewer" disabled={value <= 1 || big} onClick={() => set(value - 1)}>−</button>
+        <label className="qp-input">
+          <span className="sr-only">Custom quantity (1 to {MAX_CUSTOM_QTY})</span>
+          <input type="number" inputMode="numeric" min="1" max={MAX_CUSTOM_QTY} value={typed}
+            onChange={e => { setTyped(e.target.value); const n = Math.round(Number(e.target.value)); if (n >= 1 && n <= MAX_CUSTOM_QTY) onChange(n); }}
+            onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
         </label>
-      )}
+        <button type="button" aria-label="One more" disabled={value >= MAX_CUSTOM_QTY} onClick={() => set(Math.min(MAX_CUSTOM_QTY, value + 1))}>+</button>
+        <small>any amount 1–{MAX_CUSTOM_QTY}</small>
+      </div>
+      <p className="qp-total" aria-live="polite">
+        {value} × {money(unitFor(p, value) + extraEach)}{extraEach ? ` (incl. ${extraLabel})` : ''} = <b>{money(value * (unitFor(p, value) + extraEach))}</b> <span className="plus-tax">+ tax</span>
+        {next && <small> · {next.qty}+ drops to {money(next.each)} each</small>}
+      </p>
     </div>
   );
 }

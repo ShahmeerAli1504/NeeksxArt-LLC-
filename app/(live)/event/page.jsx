@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { media } from '@/lib/media';
 import LegacyMount from '@/components/LegacyMount';
 import { getPopup } from '@/lib/popup';
 import { isAdmin } from '@/lib/admin-auth';
@@ -8,7 +7,7 @@ import { CONSENT, MINOR_NOTE } from '@/lib/consent';
 
 export const metadata = pageMeta({
   title: "NeeksxArt Live Pop-Up | Upload Your Photos",
-  description: "Pick a bundle pack, upload your photos, and pick up your custom merch at the NeeksxArt booth in 10–15 minutes.",
+  description: "Pick your packs, upload your photos, pay by card or cash, and pick up your custom merch at the NeeksxArt booth in 10–15 minutes.",
   path: '/event',
   noindex: true
 });
@@ -75,16 +74,19 @@ export default async function EventPage() {
               <b>1</b>
               {" "}Pick your pack
             </h2>
-            <div className="bundles" id="bundleList" role="radiogroup" aria-label="Bundle packs"></div>
-            {popup.taxRate > 0 && <p className="ev-tax-note">Prices are before sales tax ({popup.taxRate}%). Your total with tax shows below. Pay at the booth.</p>}
+            <div className="ev-tabs" id="packTabs" role="tablist" aria-label="Product categories"></div>
+            <div className="packs" id="bundleList" role="tabpanel"></div>
+            <p className="ev-tax-note" id="packNote">
+              {popup.taxRate > 0 ? `Prices include sales tax (${popup.taxRate}%). ` : ''}Want more than one? Tap + on a pack, or pick packs from other tabs. Everything goes in one order.
+            </p>
           </section>
           <section className="ev-step" id="step2">
             <h2>
               <b>2</b>
               {" "}Add your photos
             </h2>
-            <p className="ev-sub" id="slotHint">Tap a spot to add a photo, or add them all at once.</p>
-            <label className="btn btn-orange ev-add">
+            <p className="ev-sub" id="slotHint">Pick a pack first, then add your photos here.</p>
+            <label className="btn btn-orange ev-add" id="addBtn" hidden>
               <input type="file" id="multiInput" accept="image/*" multiple hidden />
               {" "}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -94,22 +96,22 @@ export default async function EventPage() {
               {" "}
               <span id="addLabel">Add photos</span>
             </label>
-            <div className="slots" id="slots"></div>
-            <div className="ev-progress">
+            <div id="slots"></div>
+            <div className="ev-progress" id="progress" hidden>
               <div className="bar">
                 <i id="progBar"></i>
               </div>
-              <span id="progText">0 of 9 added</span>
+              <span id="progText">0 of 0 added</span>
             </div>
             <button type="button" className="ev-repeat" id="repeatBtn" hidden>Fill the empty spots by repeating my photos</button>
           </section>
           <section className="ev-step" id="step3">
             <h2>
               <b>3</b>
-              {" "}Who's it for?
+              {" "}Who&apos;s it for?
             </h2>
             <form id="detailsForm" noValidate>
-              <div className="field">
+              <div className="field" id="nameField">
                 <label htmlFor="evName">
                   First name{" "}
                   <em>*</em>
@@ -136,14 +138,14 @@ export default async function EventPage() {
                   <em>*</em>
                 </label>
                 <input id="evTap" type="url" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck="false" maxLength="300" placeholder="https://instagram.com/yourname" />
-                <p className="ev-sub" id="tapHint">We program the NFC chip in every keychain in your pack so any phone opens this link with a tap. No app needed.</p>
+                <p className="ev-sub" id="tapHint">We program the NFC chip in every Tap-to-Connect keychain in your order so any phone opens this link with a tap. No app needed.</p>
                 <div className="ev-tap-check" id="tapCheck" hidden>
                   <p>Your keychains will open: <b id="tapShow"></b> <a id="tapTest" href="#" target="_blank" rel="noopener noreferrer">Test my link ↗</a></p>
                   <label><input type="checkbox" id="tapConfirm" /><span>I opened my link and it goes to the right page <em>*</em></span></label>
                 </div>
               </div>
               {[['evSocial', CONSENT.social], ['evMinor', CONSENT.minor]].map(([name, d]) => (
-                <fieldset key={name} className="ev-ask">
+                <fieldset key={name} className="ev-ask" id={`${name}Set`}>
                   <legend>{d.q} <em>*</em></legend>
                   <div className="ev-ask-opts">
                     <label><input type="radio" name={name} value="yes" /><span>{d.yes}</span></label>
@@ -159,14 +161,35 @@ export default async function EventPage() {
                 </label>
                 <input id="evNote" maxLength="140" placeholder={"e.g. black & white for photo 3"} />
               </div>
+              <fieldset className="ev-ask ev-pay" id="paySet">
+                <legend>How do you want to pay? <em>*</em></legend>
+                <div className="ev-pay-opts">
+                  <label>
+                    <input type="radio" name="evPay" value="card" />
+                    <span><b>Pay by card now</b><small>On your phone. Your order goes in paid, no stop at the register.</small></span>
+                  </label>
+                  <label>
+                    <input type="radio" name="evPay" value="cash" />
+                    <span><b>Cash at the booth</b><small>Pay when you pick up. No card needed.</small></span>
+                  </label>
+                </div>
+                <div className="ev-card" id="cardBox" hidden>
+                  <div id="evCard"></div>
+                  <p className="ev-sub" id="cardMsg"></p>
+                </div>
+              </fieldset>
             </form>
           </section>
+          <div className="ev-missing" id="missingBox" hidden>
+            <b>Still needed</b>
+            <ul id="missingList"></ul>
+          </div>
           <div className="ev-bar">
             <div className="ev-bar-info">
-              <strong id="barBundle">2.5" Photo Magnets - 9 Pack</strong>
-              <span id="barPrice">Pay at the booth</span>
+              <strong id="barBundle">No pack yet</strong>
+              <span id="barPrice">Pick a pack to start</span>
             </div>
-            <button type="button" className="btn btn-orange" id="submitBtn" disabled>Send to the press</button>
+            <button type="button" className="btn btn-orange" id="submitBtn" aria-describedby="missingBox">Pick a pack</button>
           </div>
         </div>
         <div id="ticketView" hidden>
@@ -188,13 +211,13 @@ export default async function EventPage() {
               <dl>
                 <dt>Name</dt>
                 <dd id="tName"></dd>
-                <dt>Pack</dt>
+                <dt>Order</dt>
                 <dd id="tBundle"></dd>
                 <dt id="tTapLabel" hidden>Tap link</dt>
                 <dd id="tTap" hidden style={{ overflowWrap: 'anywhere' }}></dd>
                 <dt>Event</dt>
                 <dd id="tEvent"></dd>
-                <dt>Pay</dt>
+                <dt>Payment</dt>
                 <dd id="tPrice"></dd>
                 <dt>Status</dt>
                 <dd id="tStatus" className="t-status">Received</dd>
@@ -202,10 +225,10 @@ export default async function EventPage() {
               <p className="ticket-note">
                 <strong>Keep this page open, or reopen it anytime on this phone, to check your order status.</strong>
               </p>
-              <p className="ticket-note">
-                Show this screen at the NeeksxArt booth. We'll call your name and number when your pack comes off the press.
+              <p className="ticket-note" id="tPayNote">
+                Show this screen at the NeeksxArt booth. We&apos;ll call your name and number when your order comes off the press.
               </p>
-              <p className="ticket-demo" id="tDemo" hidden>Demo mode: this order wasn't saved because the site isn't connected to Supabase yet.</p>
+              <p className="ticket-demo" id="tDemo" hidden>Demo mode: this order wasn&apos;t saved because the site isn&apos;t connected to Supabase yet.</p>
             </div>
           </section>
           <div className="ticket-actions">
@@ -223,14 +246,23 @@ export default async function EventPage() {
           </div>
         </div>
       </div>
-      <div className="editor" id="editor" hidden role="dialog" aria-modal="true" aria-label="Adjust photo">
+      <div className="editor" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="editorTitle">
         <div className="editor-card">
-          <p className="editor-title" id="editorTitle">Photo 1</p>
-          <div className="editor-stage">
-            <canvas id="editCanvas" width="700" height="700"></canvas>
+          <div className="editor-head">
+            <p className="editor-title" id="editorTitle">Photo 1</p>
+            <span className="editor-count" id="editorCount"></span>
           </div>
-          <p className="editor-hint">Drag to move · slide to zoom</p>
+          <div className="editor-stage">
+            <canvas id="editCanvas" width="700" height="700" aria-label="Your photo. Pinch or use the slider to zoom, drag to move."></canvas>
+          </div>
+          <p className="editor-hint">Pinch to zoom · Drag to move · Slide to zoom</p>
           <input type="range" id="editZoom" min="100" max="300" defaultValue="100" aria-label="Zoom" />
+          <div className="editor-tools" role="group" aria-label="Quick fixes">
+            <button type="button" className="mini" id="fitBtn">Fit</button>
+            <button type="button" className="mini" id="fillBtn">Fill</button>
+            <button type="button" className="mini" id="rotBtn" aria-label="Rotate 90 degrees">Rotate ⟳</button>
+            <button type="button" className="mini" id="resetBtn">Reset</button>
+          </div>
           <div className="editor-btns">
             <label className="mini">
               Replace

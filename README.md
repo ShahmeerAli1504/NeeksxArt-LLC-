@@ -76,7 +76,7 @@ To add a photo later: put it in `supabase/seed-media/img/`, run `npm run media:u
 | `SMTP_USER`, `SMTP_PASS`, `OWNER_EMAIL` | Gmail SMTP: the sending Gmail address, its 16-letter App password, and the inbox that receives orders/inquiries |
 | `EVENT_TO_EMAIL`, `EVENT_EMAILS=off`, `EVENT_REQUIRE_LIVE=1` | pop-up email options; `EVENT_REQUIRE_LIVE=1` turns off demo mode |
 | `POPUP_ALWAYS_OPEN=1` | keeps `/event` open without starting a pop-up (testing only) |
-| `NEXT_PUBLIC_YELP_URL` | optional: the Yelp page for the "See us on Yelp" buttons (defaults to yelp.com/biz/neeks-x-art-reno) |
+| `NEXT_PUBLIC_YELP_URL` | optional: the Yelp page for the "See us on Yelp" buttons (defaults to yelp.com/biz/neeks-x-art-reno-2) |
 
 ### Pop-up order emails
 Every pop-up order is emailed to `OWNER_EMAIL` (or `EVENT_TO_EMAIL`) from the Gmail account: order #, event, pack, price, the guest's name/phone/email/notes, the overview sheet inline, and **every cropped photo attached** (900×900 JPG, numbered in pack order, e.g. `NX-482K-01-magnet.jpg`). Replying goes straight to the guest.

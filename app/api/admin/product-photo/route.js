@@ -11,7 +11,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const fail = (error, status = 400) => NextResponse.json({ ok: false, error }, { status });
-const refresh = () => ['/catalog', '/magnets', '/'].forEach(p => revalidatePath(p));
+const refresh = () => { ['/catalog', '/'].forEach(p => revalidatePath(p)); revalidatePath('/catalog/[tab]', 'page'); };
 
 function target(id, slot) {
   if (!PRODUCTS.some(p => p.id === id)) return null;

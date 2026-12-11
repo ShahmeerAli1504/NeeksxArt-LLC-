@@ -42,7 +42,7 @@ export default function HomePage() {
                 {" "}Upload your logo
               </Link>
               {" "}
-              <Link href="/magnets" className="btn btn-ghost">
+              <Link href="/catalog/magnets" className="btn btn-ghost">
                 <span>Shop custom magnets</span>
               </Link>
             </div>
@@ -345,7 +345,7 @@ export default function HomePage() {
             </div>
             <div className="step">
               <h3>Order it</h3>
-              <p>Pick a single or a bundle pack and check out. Need artwork help? Ask about creative assistance.</p>
+              <p>Pick any quantity, upload your photos once and check out. Need artwork help? Ask about creative assistance.</p>
             </div>
             <div className="step">
               <h3>We make it</h3>
@@ -620,7 +620,7 @@ export default function HomePage() {
                 <span className="script" style={{ textTransform: "none" }}>but make it merch.</span>
               </h2>
               <p>
-                Preview your logo in the Merch Studio, then order a single or a bundle pack. Need a custom quantity? Email or DM us.
+                Pick your product, upload and crop your photos once in the Merch Studio, and check out. Any quantity from 1 to 100.
               </p>
             </div>
             <div className="ctas">

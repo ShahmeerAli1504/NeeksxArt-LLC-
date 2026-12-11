@@ -1,45 +1,31 @@
 'use client';
-// Checkout. Shows exactly how the total is built: tiered product pricing,
-// delivery: free Reno/Sparks local delivery on orders of $25+ (no pickup), or $8 flat-rate shipping (free out of state at $150 and over) and Nevada sales tax.
-// Every order is paid in full. With Square keys set (see lib/payments.js) the card is entered in Square's
-// own secure field and charged through Square; without them it's a demo form that accepts any card.
+// Step 3 "Send it": one screen. Details, delivery or shipping + one address block, the photo permissions as two
+// checkboxes, the order summary (with the photos uploaded in Step 2, discount code) and the card.
+// Photos are NOT uploaded again here: they were uploaded and cropped once in the Merch Studio and kept in this
+// browser (lib/photo-store.js); this page uploads those exact print files with the order.
+// Delivery: free Reno/Sparks local delivery at $30+, $8 flat under $30 (no minimum order, no pickup), or $8 flat-rate
+// shipping (free out of state at $150 and over), plus Nevada sales tax.
+// With Square keys set (see lib/payments.js) the card is entered in Square's own secure field; without them it's a demo form.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart, setQty, removeFromCart, clearCart } from '@/lib/cart';
 import { quote, fmt, CHECKOUT, SHIPPING_SUMMARY, productById, LARGE_ORDER, needsTapLink } from '@/lib/checkout';
-import { pics, isOrderableQty, bundlesFor, singleTier } from '@/lib/catalog';
+import { pics, isOrderableQty, MAX_CUSTOM_QTY } from '@/lib/catalog';
 import { cleanTapUrl } from '@/lib/bundles';
-import { CONSENT, MINOR_NOTE, cleanConsent } from '@/lib/consent';
-import QtyPicker from './QtyPicker';
-import PhotoStep, { exportPhoto, assigned } from './PhotoStep';
+import { MINOR_NOTE } from '@/lib/consent';
 import { photoSpec } from '@/lib/shop-photos';
+import { loadPhotos, piecesIn } from '@/lib/photo-store';
 import SquareCard from './SquareCard';
 
-/** Yes / No cards for one permission question */
-function Ask({ id, def, value, onChange }) {
-  return (
-    <div className="co-ask" role="radiogroup" aria-labelledby={id}>
-      <p id={id} className="co-ask-q">{def.q} <em>*</em></p>
-      <div className="co-methods co-methods-2">
-        {[['yes', def.yes], ['no', def.no]].map(([v, label]) => (
-          <label key={v} className={'co-method' + (value === v ? ' on' : '')}>
-            <input type="radio" name={id} value={v} checked={value === v} onChange={() => onChange(v)} />
-            <b>{label}</b>
-          </label>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 const METHODS = [
-  { id: 'delivery', title: 'Free local delivery', sub: `Reno & Sparks · orders of ${fmt(CHECKOUT.delivery.minCents)}+` },
+  { id: 'delivery', title: 'Local delivery', sub: `Reno & Sparks · free at ${fmt(CHECKOUT.delivery.minCents)}+, ${fmt(CHECKOUT.delivery.feeCents)} under` },
   { id: 'shipping', title: 'Shipping', sub: `${fmt(CHECKOUT.shipping.flatCents)} flat rate · free out of state at ${fmt(CHECKOUT.shipping.freeOverCents)} and over` }
 ];
 
 const brandOf = n => /^4/.test(n) ? 'Visa' : /^(5[1-5]|2[2-7])/.test(n) ? 'Mastercard' : /^3[47]/.test(n) ? 'American Express' : /^6(011|5)/.test(n) ? 'Discover' : 'Card';
 const groupCard = d => (/^3[47]/.test(d) ? d.replace(/^(\d{0,4})(\d{0,6})(\d{0,5}).*/, '$1 $2 $3') : d.replace(/(\d{4})(?=\d)/g, '$1 ')).trim();
+const niceDate = d => { try { return new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch { return d; } };
 
 function Explain({ lines }) {
   if (!lines?.length) return null;
@@ -51,6 +37,27 @@ function Explain({ lines }) {
   );
 }
 
+/** the photos saved in Step 2 for each cart line: { [id]: { photos: [{ print, count, url }], pieces } } */
+function useCartPhotos(items) {
+  const [map, setMap] = useState({});
+  const key = items.map(i => `${i.id}:${i.qty}`).join(',');
+  useEffect(() => {
+    let off = false; const urls = [];
+    (async () => {
+      const out = {};
+      for (const i of items) {
+        if (!photoSpec(i.id)) continue;
+        const rec = await loadPhotos(i.id);
+        const photos = (rec?.photos || []).filter(p => p.count > 0 && p.print).map(p => { const url = URL.createObjectURL(p.print); urls.push(url); return { ...p, url }; });
+        out[i.id] = { photos, pieces: piecesIn({ photos }) };
+      }
+      if (!off) setMap(out);
+    })();
+    return () => { off = true; urls.forEach(u => URL.revokeObjectURL(u)); };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return map;
+}
+
 export default function Checkout() {
   const router = useRouter();
   const { items, ready } = useCart();
@@ -60,12 +67,12 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [busyText, setBusyText] = useState('');
   const [err, setErr] = useState('');
-  const [photos, setPhotos] = useState({}); // { [productId]: [{ id, img, zoom, ox, oy, count }] }
-  const [tapLinks, setTapLinks] = useState({}); // { [productId]: 'https://…' } for Tap-to-Connect lines
-  const [tapChecked, setTapChecked] = useState({}); // { [productId]: true } once the customer confirms the link opens the right page
-  const [consent, setConsent] = useState({ social: '', minor: '' }); // 'yes' | 'no'
-  const [payCfg, setPayCfg] = useState(null); // null while loading · { mode: 'demo' } · { mode: 'square', appId, locationId, env } · { mode, error }
+  const [tapLinks, setTapLinks] = useState({}); // typed here only when Step 1 didn't capture one
+  const [tapChecked, setTapChecked] = useState({});
+  const [consent, setConsent] = useState({ social: false, minor: false }); // two checkboxes, unchecked = no
+  const [payCfg, setPayCfg] = useState(null);
   const squareCard = useRef(null);
+  const photos = useCartPhotos(items);
 
   useEffect(() => {
     let off = false;
@@ -78,27 +85,22 @@ export default function Checkout() {
   const isDemo = payCfg?.mode === 'demo';
   const squareOk = payCfg?.mode === 'square' && !payCfg.error;
 
-  // carts saved before bundle-only pricing may hold a quantity that isn't orderable now: snap it to the
-  // closest single quantity / bundle below it, and drop special-order items (those are email-only)
+  // carts saved before custom quantities may hold a quantity that isn't orderable now, and special-order
+  // items are email-only: fix those quietly
   useEffect(() => {
     if (!ready) return;
     items.forEach(i => {
       const p = productById(i.id);
       if (!p || p.special) return removeFromCart(i.id);
-      if (isOrderableQty(p, i.qty)) return;
-      const below = bundlesFor(p).filter(b => b.qty <= i.qty).pop();
-      setQty(i.id, below ? below.qty : singleTier(p).max);
+      if (!isOrderableQty(p, i.qty)) setQty(i.id, Math.min(MAX_CUSTOM_QTY, Math.max(1, i.qty)));
     });
   }, [items, ready]);
 
   const [codeInput, setCodeInput] = useState('');
-  const [code, setCode] = useState(''); // the code the customer applied (re-checked every time the cart changes)
+  const [code, setCode] = useState('');
   const q = useMemo(() => quote({ items, method, zip: c.zip, state: c.state, code }), [items, method, c.zip, c.state, code]);
   const applyCode = () => setCode(codeInput.trim().toUpperCase());
   const removeCode = () => { setCode(''); setCodeInput(''); };
-  // free local delivery starts at $25 in products (before any discount); below that the order ships
-  const deliveryOk = q.subtotal >= CHECKOUT.delivery.minCents;
-  useEffect(() => { if (ready && q.lines.length && !deliveryOk && method === 'delivery') setMethod('shipping'); }, [ready, q.lines.length, deliveryOk, method]);
   const bigEmail = CHECKOUT.largeOrder.email;
   const set = k => e => setC(v => ({ ...v, [k]: e.target.value }));
   // iPhone Safari AutoFill can drop an address into the fields without telling React, which leaves
@@ -113,33 +115,28 @@ export default function Checkout() {
     }
     return next;
   });
-  useEffect(() => {
-    const t = setInterval(syncAddress, 1000);
-    return () => clearInterval(t);
-  }, []);
+  useEffect(() => { const t = setInterval(syncAddress, 1000); return () => clearInterval(t); }, []);
   const hasZip = c.zip.replace(/\D/g, '').length >= 5;
   const digits = card.number.replace(/\D/g, '');
+  const itemOf = id => items.find(i => i.id === id) || {};
+  const tapFor = id => cleanTapUrl(itemOf(id).tapUrl || tapLinks[id]);
+  const tapOkFor = id => (itemOf(id).tapUrl && itemOf(id).tapOk) || tapChecked[id];
   const tapLines = q.lines.filter(l => needsTapLink(l.id));
-  const hasPhotos = q.lines.some(l => photoSpec(l.id));
-  const askStep = tapLines.length > 0 || hasPhotos; // tap links + photo permissions
-  const payStep = 3 + (hasPhotos ? 1 : 0) + (askStep ? 1 : 0);
+  const photoLines = q.lines.filter(l => photoSpec(l.id));
+  const hasPhotos = photoLines.length > 0;
+  const gap = q.freeDeliveryGap;
 
   async function pay(e) {
     e.preventDefault();
     setErr('');
     if (!items.length) return setErr('Your cart is empty.');
     if (q.errors.length) return setErr(q.errors[0]);
-    const photoLines = q.lines.filter(l => photoSpec(l.id));
-    const short = photoLines.find(l => assigned(photos[l.id]) !== l.qty);
-    if (short) {
-      const n = assigned(photos[short.id]);
-      return setErr(n < short.qty ? `Add photos for all ${short.qty} ${short.name} (${n} so far).` : `${short.name}: you have photos for ${n} pieces but ordered ${short.qty}. Lower a count.`);
-    }
-    const noLink = tapLines.find(l => !cleanTapUrl(tapLinks[l.id]));
-    if (noLink) return setErr(tapLinks[noLink.id] ? `Check the tap link for ${noLink.name}.` : `Add the tap link for ${noLink.name}.`);
-    const unchecked = tapLines.find(l => !tapChecked[l.id]);
+    const short = photoLines.find(l => (photos[l.id]?.pieces || 0) !== l.qty);
+    if (short) return setErr(`${short.name}: add your photos in the Merch Studio first (tap "Add photos" next to it in your order).`);
+    const noLink = tapLines.find(l => !tapFor(l.id));
+    if (noLink) return setErr(`Add the tap link for ${noLink.name}.`);
+    const unchecked = tapLines.find(l => !tapOkFor(l.id));
     if (unchecked) return setErr(`Open your tap link for ${unchecked.name} and tick the box to confirm it goes to the right page.`);
-    if (hasPhotos && !cleanConsent(consent)) return setErr('Please answer both photo permission questions.');
     if (!payCfg) return setErr('The payment form is still loading. Please wait a moment.');
     if (payCfg.error) return setErr(payCfg.error);
     if (isDemo) {
@@ -168,9 +165,9 @@ export default function Checkout() {
         if (!t) throw new Error('The card form is still loading. Please wait a moment and try again.');
         payment = { sourceId: t.token, brand: t.brand, last4: t.last4 };
       }
-      // 1. upload the cropped photos straight to storage (before the card is charged)
+      // 1. upload the print files made in Step 2 straight to storage (before the card is charged)
       let photoPayload = null;
-      const all = photoLines.flatMap(l => photos[l.id].map(p => ({ lineId: l.id, p })));
+      const all = photoLines.flatMap(l => photos[l.id].photos.map(p => ({ lineId: l.id, p })));
       if (all.length) {
         setBusyText('Preparing photos…');
         const pre = await fetch('/api/checkout/photos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: all.length }) })
@@ -184,8 +181,8 @@ export default function Checkout() {
           const worker = async () => {
             while (work.length) {
               const { p, u } = work.shift();
-              await uploadToSignedUrl(pre.bucket, u.path, u.token, await exportPhoto(p));
-              setBusyText(`Uploading photos ${++done} of ${all.length}…`);
+              await uploadToSignedUrl(pre.bucket, u.path, u.token, p.print);
+              setBusyText(`Sending photos ${++done} of ${all.length}…`);
             }
           };
           await Promise.all([worker(), worker(), worker()]);
@@ -195,19 +192,20 @@ export default function Checkout() {
         }
       }
       setBusyText('Processing payment…');
+      const needBy = items.filter(i => i.needBy).map(i => `Need ${productById(i.id)?.name || i.id} by ${niceDate(i.needBy)}`);
       const res = await fetch('/api/checkout', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          items, method,
+          items: items.map(i => ({ id: i.id, qty: i.qty, mylar: !!i.mylar })), method,
           customer: { name: c.name, email: c.email, phone: c.phone },
           address: { line1: c.line1, line2: c.line2, city: c.city, state: c.state, zip: c.zip },
-          note: c.note,
+          note: [...needBy, c.note].filter(Boolean).join(' · '),
           payment,
           code: q.discount.status === 'applied' ? q.discount.code : '',
           expectedTotal: q.total,
           photos: photoPayload,
-          tapLinks: Object.fromEntries(tapLines.map(l => [l.id, cleanTapUrl(tapLinks[l.id])])),
-          consent: hasPhotos ? cleanConsent(consent) : null
+          tapLinks: Object.fromEntries(tapLines.map(l => [l.id, tapFor(l.id)])),
+          consent: hasPhotos ? { social: !!consent.social, minor: !!consent.minor } : null
         })
       });
       const data = await res.json().catch(() => ({}));
@@ -226,7 +224,7 @@ export default function Checkout() {
     return (
       <div className="co-empty">
         <h2>Your cart is empty</h2>
-        <p>Add a few products from the catalog to see how checkout, delivery and tax work.</p>
+        <p>Pick a product in the catalog, add your photos in the Merch Studio, and you&apos;ll check out here.</p>
         <Link className="btn btn-orange" href="/catalog">Browse the catalog</Link>
       </div>
     );
@@ -235,6 +233,7 @@ export default function Checkout() {
   return (
     <form className="co" onSubmit={pay} noValidate onBlurCapture={syncAddress} onChangeCapture={syncAddress}>
       <div className="co-main">
+        <p className="co-stepline"><b>Step 3 of 3 · Send it.</b> Your photos are already in (Step 2). Fill this in, check your order and pay.</p>
         {isDemo && (
           <div className="co-demo" role="note">
             <b>Demo checkout</b> No real payment is taken. Any card number is accepted, e.g. <code>4111 1111 1111 1111</code>, any future date, any CVC.
@@ -247,7 +246,7 @@ export default function Checkout() {
         )}
 
         <fieldset className="co-step">
-          <legend><span>1</span> Your details</legend>
+          <legend>Your details</legend>
           <div className="field-row">
             <div className="field"><label htmlFor="coName">Full name <em>*</em></label><input id="coName" required autoComplete="name" value={c.name} onChange={set('name')} /></div>
             <div className="field"><label htmlFor="coPhone">Phone</label><input id="coPhone" type="tel" autoComplete="tel" value={c.phone} onChange={set('phone')} /></div>
@@ -256,80 +255,50 @@ export default function Checkout() {
         </fieldset>
 
         <fieldset className="co-step">
-          <legend><span>2</span> How do you want it?</legend>
+          <legend>Delivery or shipping</legend>
           <div className="co-methods co-methods-2" role="radiogroup">
-            {METHODS.map(m => {
-              const off = m.id === 'delivery' && !deliveryOk;
-              return (
-                <label key={m.id} className={'co-method' + (method === m.id ? ' on' : '') + (off ? ' off' : '')}>
-                  <input type="radio" name="method" value={m.id} checked={method === m.id} disabled={off} onChange={() => setMethod(m.id)} />
-                  <b>{m.title}</b><small>{off ? `Add ${fmt(CHECKOUT.delivery.minCents - q.subtotal)} more to unlock` : m.sub}</small>
-                </label>
-              );
-            })}
+            {METHODS.map(m => (
+              <label key={m.id} className={'co-method' + (method === m.id ? ' on' : '')}>
+                <input type="radio" name="method" value={m.id} checked={method === m.id} onChange={() => setMethod(m.id)} />
+                <b>{m.title}</b><small>{m.sub}</small>
+              </label>
+            ))}
           </div>
-
-          {method === 'delivery' && <p className="co-hint co-note"><b>Free in Reno &amp; Sparks on orders of {fmt(CHECKOUT.delivery.minCents)}+.</b> No pickup. {CHECKOUT.delivery.note}</p>}
-          {method === 'shipping' && (
-            <p className="co-hint co-note">
-              {!deliveryOk && <><b>Reno &amp; Sparks orders under {fmt(CHECKOUT.delivery.minCents)} ship for {fmt(CHECKOUT.shipping.flatCents)} flat.</b> Free local delivery starts at {fmt(CHECKOUT.delivery.minCents)} (before discounts). </>}
-              {SHIPPING_SUMMARY.shipping}. {SHIPPING_SUMMARY.free}. {SHIPPING_SUMMARY.time}.
+          {method === 'delivery' && (
+            <p className={'co-hint co-note' + (gap > 0 ? ' co-gap' : '')} role="status">
+              {gap > 0
+                ? <><b>Add {fmt(gap)} more for free local delivery.</b> Local delivery is {fmt(CHECKOUT.delivery.feeCents)} on orders under {fmt(CHECKOUT.delivery.minCents)}. </>
+                : <><b>Your local delivery is free.</b> </>}
+              Reno &amp; Sparks only, no pickup. {CHECKOUT.delivery.note}
             </p>
           )}
-
-          {(
-            <>
-              <div className="field"><label htmlFor="coL1">Street address <em>*</em></label><input id="coL1" autoComplete="address-line1" value={c.line1} onChange={set('line1')} /></div>
-              <div className="field"><label htmlFor="coL2">Apt / suite</label><input id="coL2" autoComplete="address-line2" value={c.line2} onChange={set('line2')} /></div>
-              <div className="field-row co-row3">
-                <div className="field"><label htmlFor="coCity">City <em>*</em></label><input id="coCity" autoComplete="address-level2" value={c.city} onChange={set('city')} /></div>
-                <div className="field"><label htmlFor="coState">State</label><input id="coState" autoComplete="address-level1" maxLength={2} value={c.state} onChange={e => setC(v => ({ ...v, state: e.target.value.toUpperCase() }))} /></div>
-                <div className="field"><label htmlFor="coZip">ZIP <em>*</em></label><input id="coZip" inputMode="numeric" autoComplete="postal-code" maxLength={10} value={c.zip} onChange={set('zip')} /></div>
-              </div>
-            </>
-          )}
-
-          <div className="field"><label htmlFor="coNote">Order note</label><input id="coNote" value={c.note} onChange={set('note')} placeholder="Deadline, colors, anything we should know" /></div>
+          {method === 'shipping' && <p className="co-hint co-note">{SHIPPING_SUMMARY.shipping}. {SHIPPING_SUMMARY.free}. {SHIPPING_SUMMARY.time}.</p>}
+          <div className="field"><label htmlFor="coL1">Street address <em>*</em></label><input id="coL1" autoComplete="address-line1" value={c.line1} onChange={set('line1')} /></div>
+          <div className="field"><label htmlFor="coL2">Apt / suite</label><input id="coL2" autoComplete="address-line2" value={c.line2} onChange={set('line2')} /></div>
+          <div className="field-row co-row3">
+            <div className="field"><label htmlFor="coCity">City <em>*</em></label><input id="coCity" autoComplete="address-level2" value={c.city} onChange={set('city')} /></div>
+            <div className="field"><label htmlFor="coState">State</label><input id="coState" autoComplete="address-level1" maxLength={2} value={c.state} onChange={e => setC(v => ({ ...v, state: e.target.value.toUpperCase() }))} /></div>
+            <div className="field"><label htmlFor="coZip">ZIP <em>*</em></label><input id="coZip" inputMode="numeric" autoComplete="postal-code" maxLength={10} value={c.zip} onChange={set('zip')} /></div>
+          </div>
+          <div className="field"><label htmlFor="coNote">Order note</label><input id="coNote" value={c.note} onChange={set('note')} placeholder="Colors, anything we should know" /></div>
         </fieldset>
 
-        <PhotoStep lines={q.lines} value={photos} onChange={setPhotos} step={3} />
-
-        {askStep && (
-          <fieldset className="co-step">
-            <legend><span>{hasPhotos ? 4 : 3}</span> {tapLines.length ? 'Tap link & permissions' : 'Photo permissions'}</legend>
-            {tapLines.map(l => {
-              const raw = tapLinks[l.id] || '', url = cleanTapUrl(raw), bad = !!raw.trim() && !url;
-              return (
-                <div className="field" key={l.id}>
-                  <label htmlFor={`coTap-${l.id}`}>Tap link for {l.qty} × {l.name} <em>*</em></label>
-                  <input id={`coTap-${l.id}`} type="url" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck="false" maxLength={300}
-                    placeholder="https://instagram.com/yourname" aria-invalid={bad} value={raw}
-                    onChange={e => { const v = e.target.value; setTapLinks(x => ({ ...x, [l.id]: v })); setTapChecked(x => ({ ...x, [l.id]: false })); }} />
-                  <small className="co-hint co-tap-hint">{bad ? 'That doesn’t look like a web link. Check for typos, like a double dot or a missing .com. Example: instagram.com/yourname' : 'We program the NFC chip in every keychain so any phone opens this link with a tap. No app needed.'}</small>
-                  {url && (
-                    <div className="co-tap-check">
-                      <p>Your keychains will open: <b>{url}</b> <a href={url} target="_blank" rel="noopener noreferrer">Test my link ↗</a></p>
-                      <label>
-                        <input type="checkbox" checked={!!tapChecked[l.id]} onChange={e => setTapChecked(x => ({ ...x, [l.id]: e.target.checked }))} />
-                        <span>I opened my link and it goes to the right page <em>*</em></span>
-                      </label>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-            {hasPhotos && (
-              <>
-                <Ask id="coSocial" def={CONSENT.social} value={consent.social} onChange={v => setConsent(c => ({ ...c, social: v }))} />
-                <Ask id="coMinor" def={CONSENT.minor} value={consent.minor} onChange={v => setConsent(c => ({ ...c, minor: v }))} />
-                {consent.minor === 'yes' && <p className="co-hint co-note">{MINOR_NOTE}</p>}
-              </>
-            )}
-          </fieldset>
-        )}
-
         <fieldset className="co-step">
-          <legend><span>{payStep}</span> Payment</legend>
+          <legend>Payment</legend>
+          {hasPhotos && (
+            <div className="co-perms">
+              <label className="co-check">
+                <input type="checkbox" checked={consent.social} onChange={e => setConsent(v => ({ ...v, social: e.target.checked }))} />
+                <span>You may share photos of my finished order on social media</span>
+              </label>
+              <label className="co-check">
+                <input type="checkbox" checked={consent.minor} onChange={e => setConsent(v => ({ ...v, minor: e.target.checked }))} />
+                <span>My photos show a child under 18</span>
+              </label>
+              {consent.minor && <p className="co-hint">{MINOR_NOTE}</p>}
+              <small className="co-hint">Leave a box unticked for “no”. We only post finished orders with your OK, and never photos of children.</small>
+            </div>
+          )}
           {q.largeOrder && (
             <p className="co-hint co-note">
               <b>Ordering {LARGE_ORDER} or more?</b> Email us at{' '}
@@ -358,7 +327,7 @@ export default function Checkout() {
           <button className="btn btn-orange co-pay" type="submit" disabled={busy || !ready || !payCfg || !!payCfg.error}>
             {busy ? (busyText || 'Processing…') : `Pay ${fmt(q.dueNow)}`}
           </button>
-          <small className="co-fine">Payments are processed securely by Square. We print exactly the photos you upload and crop, with no proof step. See our <Link href="/policy">policy</Link>.</small>
+          <small className="co-fine">Payments are processed securely by Square. We print exactly the photos you cropped in the studio, with no proof step. See our <Link href="/policy">policy</Link>.</small>
         </fieldset>
       </div>
 
@@ -367,16 +336,45 @@ export default function Checkout() {
           <h3>Order summary</h3>
           <ul className="co-lines">
             {q.lines.map(l => {
-              const p = productById(l.id);
+              const p = productById(l.id), ph = photos[l.id], it = itemOf(l.id);
+              const need = photoSpec(l.id) && (ph?.pieces || 0) !== l.qty;
+              const round = photoSpec(l.id)?.shape === 'round';
+              const tapRaw = tapLinks[l.id] || '', tapTyped = cleanTapUrl(tapRaw);
               return (
                 <li key={l.id}>
                   <img src={pics(p)[0]} alt="" />
                   <div className="co-line-main">
-                    <b>{l.name}</b>
+                    <b>{l.qty} × {l.name}</b>
                     <small>{l.tierNote}</small>
-                    {l.nextTier && <small className="co-next">Save with the {l.nextTier}</small>}
+                    {l.nextTier && <small className="co-next">{l.nextTier}</small>}
+                    {it.needBy && <small>Need it by {niceDate(it.needBy)}</small>}
+                    {ph?.photos?.length > 0 && (
+                      <div className="co-photos" aria-label="Your photos">
+                        {ph.photos.slice(0, 8).map(x => (
+                          <span key={x.id} className={round ? 'round' : ''}><img src={x.url} alt="" />{x.count > 1 && <i>×{x.count}</i>}</span>
+                        ))}
+                        {ph.photos.length > 8 && <span className="more">+{ph.photos.length - 8}</span>}
+                      </div>
+                    )}
+                    {need && <p className="co-need">{ph?.photos?.length ? `Photos cover ${ph.pieces} of ${l.qty} pieces.` : 'No photos yet.'} <Link href={`/studio?edit=${l.id}`}>Add photos →</Link></p>}
+                    {needsTapLink(l.id) && (it.tapUrl
+                      ? <small className="co-tap-ok">Tap link: {it.tapUrl} ✓</small>
+                      : (
+                        <div className="co-tap-inline">
+                          <label htmlFor={`coTap-${l.id}`}>Tap link <em>*</em></label>
+                          <input id={`coTap-${l.id}`} type="url" inputMode="url" autoCapitalize="none" spellCheck="false" maxLength={300} placeholder="https://instagram.com/yourname"
+                            aria-invalid={!!tapRaw.trim() && !tapTyped} value={tapRaw}
+                            onChange={e => { const v = e.target.value; setTapLinks(x => ({ ...x, [l.id]: v })); setTapChecked(x => ({ ...x, [l.id]: false })); }} />
+                          {tapTyped && (
+                            <label className="co-check">
+                              <input type="checkbox" checked={!!tapChecked[l.id]} onChange={e => setTapChecked(x => ({ ...x, [l.id]: e.target.checked }))} />
+                              <span>I opened <a href={tapTyped} target="_blank" rel="noopener noreferrer">my link ↗</a> and it goes to the right page</span>
+                            </label>
+                          )}
+                        </div>
+                      ))}
                     <div className="co-line-qty">
-                      <QtyPicker product={p} value={l.qty} variant="select" onChange={n => setQty(l.id, n)} />
+                      <Link className="co-change" href={`/studio?edit=${l.id}`}>Change</Link>
                       <button type="button" className="co-remove" onClick={() => removeFromCart(l.id)}>Remove</button>
                     </div>
                   </div>
@@ -413,8 +411,9 @@ export default function Checkout() {
                 <dd className="co-x"><Explain lines={[q.discount.explain]} /></dd>
               </>
             )}
-            <dt>{method === 'delivery' ? 'Delivery' : 'Shipping'}<small>{q.delivery.label}</small></dt>
+            <dt>{method === 'delivery' ? 'Local delivery' : 'Shipping'}<small>{q.delivery.label}</small></dt>
             <dd>{q.delivery.amount ? fmt(q.delivery.amount) : 'Free'}</dd>
+            {method === 'delivery' && gap > 0 && <dd className="co-x co-gap-line" role="status">Add {fmt(gap)} more for free local delivery</dd>}
             <dd className="co-x"><Explain lines={q.delivery.explain} /></dd>
             <dt>Sales tax<small>{q.tax.rate ? (q.tax.rate * 100).toFixed(3).replace(/0+$/, '') + '%' : hasZip ? '' : 'Added once you enter your ZIP'}</small></dt><dd>{hasZip ? fmt(q.tax.amount) : '—'}</dd>
             <dd className="co-x"><Explain lines={[q.tax.explain, 'Tax is charged on products only, not on delivery or shipping']} /></dd>

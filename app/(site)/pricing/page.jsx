@@ -10,7 +10,7 @@ import JsonLd from '@/components/JsonLd';
 
 export const metadata = pageMeta({
   title: "Estimate Pricing | NeeksxArt Custom Merch Price Sheet",
-  description: "Estimate your NeeksxArt order: single prices and bundle packs for custom magnets, buttons, keychains, mirror keychains, Tap-to-Connect NFC keychains and pocket mirrors.",
+  description: "Estimate your NeeksxArt order: quantity pricing for custom magnets, buttons, keychains, mirror keychains, Tap-to-Connect NFC keychains and pocket mirrors.",
   path: '/pricing'
 });
 
@@ -26,7 +26,7 @@ export default function PricingPage() {
             <span className="script">the less each.</span>
           </h1>
           <p className="lead reveal d2">
-            Pick a product, then a single quantity or a bundle pack. All prices are + tax; your exact total with tax shows at checkout once you enter your ZIP.
+            Pick a product and any quantity from 1 to 100: the more you order, the less each piece costs. All prices are + tax; your exact total with tax shows at checkout once you enter your ZIP.
           </p>
         </div>
       </section>
@@ -55,7 +55,7 @@ export default function PricingPage() {
               </h2>
             </div>
             <p className="lead reveal d2">
-              Single prices, then bundle packs, all + tax and shipping. Online photo magnet packages and live pop-up packages are priced separately, and event bundles get a personalized quote.
+              Price per piece by quantity, all + tax and shipping. Online photo magnet packages and live pop-up packages are priced separately, and event bundles get a personalized quote.
             </p>
           </div>
           <PriceTables className="price-groups" />

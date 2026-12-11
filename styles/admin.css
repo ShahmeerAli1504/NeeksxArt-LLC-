@@ -290,4 +290,15 @@ body:has(.adm){background:var(--ink);color:var(--paper)}
 .pop-tax-rm{display:flex!important;align-items:center;gap:6px;font-size:.82rem;color:var(--cream-soft);padding-bottom:10px}
 .pop-tax-new{border-top:1px dashed var(--line-dark);padding-top:10px}
 .pop-tax-form .btn{justify-self:start;padding:11px 18px;font-size:.8rem}
-@media (max-width:560px){.pop-tax-row{grid-template-columns:minmax(0,1fr) 90px}.pop-tax-rm{grid-column:span 2;padding-bottom:0}}
+@media (max-width:560px){.pop-tax-row{grid-template-columns:minmax(0,1fr) 90px}.pop-tax-rm{grid-column:span 2;padding-bottom:0}}/* live pop-up payment: paid by card vs cash to collect at the booth */
+.adm-pay{margin:10px 0 0;padding:8px 12px;border-radius:10px;font-weight:800;font-size:.86rem;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.adm-pay-paid{background:#dcfce7;color:#14532d}
+.adm-pay-cash{background:#fff3cd;color:#7a4a00;border:1.5px solid #f59e0b}
+.adm-pay-cash form{margin:0}
+/* Google reviews (added by hand) */
+.adm-sub small{font-weight:600;font-size:.8rem;opacity:.7;text-transform:none;letter-spacing:0}
+.rv-yelp-add label{display:grid;gap:4px;font-weight:700;font-size:.82rem;margin-bottom:10px}
+.rv-yelp-add label em{font-style:normal;font-weight:600;opacity:.6}
+.rv-yelp-add input,.rv-yelp-add select{padding:9px 11px;border-radius:10px;border:1.5px solid #d6d0c4;font:inherit;font-weight:500;background:#fff;color:#111}
+.rv-g-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.rv-g-settings{margin-bottom:14px}
