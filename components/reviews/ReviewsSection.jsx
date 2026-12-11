@@ -17,7 +17,7 @@ const YelpMark = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#d32323" /><path fill="#fff" d="M10.6 4.2c.5-.2 1.2 0 1.3.6l.6 6.5c0 .5-.6.8-1 .5L8 7.5c-.4-.4-.3-1 .2-1.3l2.4-2zM8.5 13.3l-3.1.8c-.5.1-.9-.3-.8-.8l.4-2.3c.1-.5.7-.7 1.1-.4l2.6 1.8c.4.3.3.8-.2.9zm.9 1.9-1.6 2.8c-.3.4-.1 1 .4 1.1l2 .7c.5.2 1-.2 1-.7l-.2-3.4c0-.5-.7-.7-1-.2zm3.6-.6 2.2 2.6c.3.4.9.4 1.2-.1l1.1-2c.2-.4 0-1-.5-1.1l-3.4-.8c-.5-.1-.9.5-.6 1zm.6-2.3 3.4-.9c.5-.1.7-.7.4-1.1L16 8.5c-.3-.4-1-.4-1.2.1l-1.8 3c-.3.4.1.9.6.7z" /></svg>
 );
 
-/** Google reviews first, then Yelp reviews added as text (both added by hand in Dashboard → Reviews), then reviews left on the site, then Yelp embeds. */
+/** Google reviews first, then Yelp reviews added as text (Google added by Nexora; Yelp added in Dashboard → Reviews), then reviews left on the site, then Yelp embeds. */
 export default async function ReviewsSection({ limit, showWrite = true, className = 'pad' }) {
   const [r, g] = await Promise.all([getReviews(), getGoogleSettings()]);
   const site = limit ? r.site.slice(0, limit) : r.site;
