@@ -8,3 +8,5 @@ out
 *.log
 .claude/launch.json
 /brag-output
+# client documents, proof screenshots and local notes (never committed)
+/private
