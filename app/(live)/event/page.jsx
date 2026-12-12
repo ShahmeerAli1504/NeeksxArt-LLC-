@@ -154,13 +154,7 @@ export default async function EventPage() {
                 </fieldset>
               ))}
               <p className="ev-sub ev-minor-note" id="minorNote" hidden>{MINOR_NOTE}</p>
-              <div className="field">
-                <label htmlFor="evNote">
-                  Notes for Neeks{" "}
-                  <em className="opt">optional</em>
-                </label>
-                <input id="evNote" maxLength="140" placeholder={"e.g. black & white for photo 3"} />
-              </div>
+
               <fieldset className="ev-ask ev-pay" id="paySet">
                 <legend>How do you want to pay? <em>*</em></legend>
                 <div className="ev-pay-opts">
@@ -174,6 +168,11 @@ export default async function EventPage() {
                   </label>
                 </div>
                 <div className="ev-card" id="cardBox" hidden>
+                  <div className="ev-wallets">
+                    <button type="button" className="apple-pay-btn" id="applePayBtn" aria-label="Pay with Apple Pay" hidden></button>
+                    <div className="gpay-btn" id="googlePayBtn" role="button" aria-label="Pay with Google Pay" hidden></div>
+                  </div>
+                  <p className="ev-or" id="walletOr" hidden><span>or pay with card</span></p>
                   <div id="evCard"></div>
                   <p className="ev-sub" id="cardMsg"></p>
                 </div>

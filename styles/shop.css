@@ -487,3 +487,10 @@ html.cm-on main{padding-top:var(--cm-h,0px)}
 .co-change{font-weight:800;font-size:.8rem;text-decoration:underline;color:var(--accent-text)}
 .co-line-qty{gap:14px}
 .co-gap-line{font-weight:800;color:var(--accent-text);font-size:.82rem}
+/* phones: every catalog tab visible at once (3 × 2 grid), nothing hidden off to the side */
+@media (max-width:720px){
+  .cat-tabs .cat-tabs-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible;padding-top:8px;padding-bottom:8px}
+  .cat-tabs .cat-tabs-row a{padding:9px 4px;font-size:.66rem;letter-spacing:.04em;text-align:center;white-space:nowrap;border-width:1.5px}
+  .live-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;overflow:visible}
+  .live-tabs button{text-align:center}
+}
