@@ -168,11 +168,13 @@ export default async function EventPage() {
                   </label>
                 </div>
                 <div className="ev-card" id="cardBox" hidden>
+                  {/* APPLE PAY / GOOGLE PAY: switched off for now (a separate new feature, to be scoped and quoted with the client).
                   <div className="ev-wallets">
                     <button type="button" className="apple-pay-btn" id="applePayBtn" aria-label="Pay with Apple Pay" hidden></button>
                     <div className="gpay-btn" id="googlePayBtn" role="button" aria-label="Pay with Google Pay" hidden></div>
                   </div>
                   <p className="ev-or" id="walletOr" hidden><span>or pay with card</span></p>
+                  */}
                   <div id="evCard"></div>
                   <p className="ev-sub" id="cardMsg"></p>
                 </div>
