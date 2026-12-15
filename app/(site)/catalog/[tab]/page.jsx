@@ -14,7 +14,7 @@ const COPY = {
   keychains: { title: 'Keys, but', script: 'make it you.', desc: 'Custom 1.5-inch and 2.25-inch photo and logo keychains, Standard or Tap-to-Connect. Any quantity from 1 to 100.' },
   buttons: { title: 'Pin it.', script: 'Wear it.', desc: 'Custom 1-inch and 2.25-inch pin-back buttons for merch tables, campaigns and parties. Any quantity from 1 to 100.' },
   'tap-to-connect': { title: 'One tap.', script: 'Your link.', desc: 'Tap-to-Connect NFC keychains and 2.5-inch square magnets: one tap on a phone opens your website, menu or socials.' },
-  mirrors: { title: 'Look good,', script: 'both sides.', desc: 'Custom mirror keychains (Standard or Tap-to-Connect) and 3-inch pocket mirrors. Special orders by email inquiry.' }
+  mirrors: { title: 'Look good,', script: 'both sides.', desc: 'Custom mirror keychains (Standard or Tap-to-Connect) and 3-inch pocket mirrors. Order online on our special order form.' }
 };
 
 export function generateStaticParams() {

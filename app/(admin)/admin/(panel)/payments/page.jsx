@@ -113,7 +113,8 @@ export default async function PaymentsPage({ searchParams }) {
             <li><b>Free local delivery:</b> Reno &amp; Sparks ZIP codes, orders of {fmt(CHECKOUT.delivery.minCents)}+ in products (before discounts). Under {fmt(CHECKOUT.delivery.minCents)} local delivery is {fmt(CHECKOUT.delivery.feeCents)} flat (no minimum order). No pickup. If we can&apos;t deliver (weather, emergency), the order ships under the normal terms.</li>
             <li><b>Shipping:</b> {fmt(CHECKOUT.shipping.flatCents)} flat rate under {fmt(CHECKOUT.shipping.freeOverCents)} · free on out-of-state orders of {fmt(CHECKOUT.shipping.freeOverCents)} and over (merchandise subtotal before tax; {CHECKOUT.shipping.noFreeStates.join(' & ')} excluded).</li>
             <li><b>Sales tax</b> on products only: {CHECKOUT.tax.zones.map(z => `${z.label} ${pct(z.rate)}`).join(' · ')} · other NV {pct(CHECKOUT.tax.nevadaDefault.rate)} · out of state 0%.</li>
-            <li><b>Payment:</b> every online order is paid in full at checkout. Customers ordering {LARGE_ORDER}+ are asked to email {CHECKOUT.largeOrder.email} first (invoice those through Square).</li>
+            <li><b>Payment:</b> every cart order is paid in full at checkout. Customers ordering {LARGE_ORDER}+ are asked to email {CHECKOUT.largeOrder.email} first (invoice those through Square).</li>
+            <li><b>Special orders</b> (mirror keychains &amp; pocket mirrors, <Link href="/special-order" target="_blank">/special-order</Link>): paid in full under {LARGE_ORDER}; at {LARGE_ORDER}+ the customer pays a 50% deposit and the balance shows under Balance due. Send the free digital mockup for approval before production.</li>
             {CHECKOUT.promos.map(p => (
               <li key={p.code}><b>Code {p.code}{p.aliases ? ` (also ${p.aliases.join(' / ')})` : ''}:</b> {promoTiers(p).map(([m, r]) => `${pct(r)} off on ${fmt(m)}+`).join(' · ')} in products (subtotal before discount, shipping &amp; tax), {new Date(p.starts).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric' })} – {p.endsLabel}. Tax is charged on the discounted amount; shipping isn&apos;t discounted.</li>
             ))}
@@ -158,7 +159,9 @@ export default async function PaymentsPage({ searchParams }) {
                     <table className="pay-items">
                       <tbody>
                         {(o.items || []).map(l => (
-                          <tr key={l.id}><td><b>{l.qty} ×</b> {l.name}<small>{l.tierNote}</small>
+                          <tr key={l.id}><td><b>{l.qty} ×</b> {l.name}{l.special && <span className="pay-demo">Special order</span>}<small>{l.tierNote}</small>
+                            {(l.options || []).filter(x => !x.startsWith('Tap-to-Connect')).map(x => <small key={x}>{x}</small>)}
+                            {l.special?.file && <small>File: {l.special.file}</small>}
                             {l.tapUrl && <small className="pay-tap">Tap link: <a href={l.tapUrl} target="_blank" rel="noopener noreferrer">{l.tapUrl}</a></small>}
                           </td><td>{fmt(l.totalCents)}</td></tr>
                         ))}
@@ -264,7 +267,8 @@ export default async function PaymentsPage({ searchParams }) {
                   {o.payment_status === 'deposit' && (
                     <form action={collectBalance}>
                       <input type="hidden" name="id" value={o.id} />
-                      <button className="btn btn-ghost pay-collect" type="submit">Collect balance {fmt(a.balance)}</button>
+                      <button className="btn btn-ghost pay-collect" type="submit">{o.demo ? `Collect balance ${fmt(a.balance)}` : `Mark balance ${fmt(a.balance)} paid`}</button>
+                      {!o.demo && <small className="pay-muted">Send the balance as a Square invoice first, then mark it paid here.</small>}
                     </form>
                   )}
                   {o.payment_status !== 'refunded' && (

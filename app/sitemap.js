@@ -14,6 +14,7 @@ const PAGES = [
   ['/catalog/buttons', 0.7, 'weekly'],
   ['/catalog/tap-to-connect', 0.8, 'weekly'],
   ['/catalog/mirrors', 0.7, 'weekly'],
+  ['/special-order', 0.7, 'monthly'],
   ['/events', 0.8, 'weekly'],
   ['/favors', 0.8, 'monthly'],
   ['/work', 0.7, 'monthly'],

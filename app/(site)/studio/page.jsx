@@ -194,7 +194,7 @@ export default function StudioPage() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"></path>
                 </svg>
-                {" "}Send my order request
+                {" "}Order online
               </button>
               <div className="cart-added" id="cartAdded" hidden>
                 <p>Added to your cart ✓</p>

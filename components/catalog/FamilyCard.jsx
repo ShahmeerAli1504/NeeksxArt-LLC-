@@ -1,10 +1,10 @@
 'use client';
 // One catalog card per product family (Step 1 "Pick it"): size first, then Standard or Tap-to-Connect where
 // that exists, then quantity (and the Sandy Mylar upgrade on 2.5" square magnets). "Next: add your photos"
-// opens the Merch Studio on Step 2 with all of that already chosen. Special orders go to the email request.
+// opens the Merch Studio on Step 2 with all of that already chosen. Special orders (mirrors) go to /special-order.
 import { useState } from 'react';
 import Link from 'next/link';
-import { pics, thumbs, money, requestLink, studioLink, mylarFor, quickQtys } from '@/lib/catalog';
+import { pics, thumbs, money, studioLink, mylarFor, quickQtys } from '@/lib/catalog';
 import { productById } from '@/lib/checkout';
 import { Arrow } from '@/components/icons';
 import TierTable from './TierTable';
@@ -71,7 +71,7 @@ export default function FamilyCard({ family: f, photos = {}, ttc = false }) {
           From <strong>{money(p.tiers[p.tiers.length - 1][1])}</strong> <span>to {money(p.tiers[0][1])} each + tax · the more you order, the less each costs</span>
         </p>
         <p>{p.desc}</p>
-        {f.special && size.ttc && <p className="fam-note">Standard or Tap-to-Connect, hardware (gold standard, silver available) and tassel colour are all set up with Neeks in your email inquiry.</p>}
+        {f.special && size.ttc && <p className="fam-note">Order online on the special order form: choose Standard or Tap-to-Connect and gold (standard) or silver hardware. We match the tassel color to your design and email you a free digital mockup to approve before production.</p>}
         <details>
           <summary>Price per piece</summary>
           <TierTable product={p} />
@@ -94,7 +94,7 @@ export default function FamilyCard({ family: f, photos = {}, ttc = false }) {
         <div className="shop-ctas">
           {f.special ? (
             <>
-              <Link className="btn btn-orange" href={requestLink(p)}>Request to order <Arrow /></Link>
+              <Link className="btn btn-orange" href={`/special-order?item=${p.id}`}>Order online <Arrow /></Link>
               <Link className="link-arrow" href={`/studio?item=${p.id}`}>Preview it</Link>
             </>
           ) : (

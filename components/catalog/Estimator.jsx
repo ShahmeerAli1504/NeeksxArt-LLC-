@@ -55,7 +55,7 @@ export default function Estimator({ className, ...rest }) {
             {next ? `At ${next.qty}+ pieces it drops to ${money(next.each)} each.` : "You're at our best price per piece."}
           </p>
           {p.special ? (
-            <Link className="btn btn-orange" href={requestLink(p, qty)}>Request to order <Arrow /></Link>
+            <Link className="btn btn-orange" href={`/special-order?item=${p.id}${qty > 1 && qty <= MAX_CUSTOM_QTY ? `&qty=${qty}` : ''}`}>Order online <Arrow /></Link>
           ) : (
             <div className="est-btns">
               <Link className="btn btn-orange" href={studioLink(p.id, { qty, mylar })}>Next: add your photos <Arrow /></Link>

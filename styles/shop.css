@@ -494,3 +494,23 @@ html.cm-on main{padding-top:var(--cm-h,0px)}
   .live-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;overflow:visible}
   .live-tabs button{text-align:center}
 }
+
+/* ---------- special order form (/special-order) ---------- */
+.so .co-step{display:grid;gap:12px}
+.so-product img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:8px;background:var(--paper-2)}
+.so-opt{display:grid;gap:6px}
+.so-opt>small{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--text-soft)}
+.so-tap{padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper)}
+.so-upload{display:grid;gap:8px}
+.so-drop{display:flex;align-items:center;gap:14px;padding:14px;border:1.5px dashed var(--line);border-radius:14px;background:var(--paper);cursor:pointer;transition:border-color .15s}
+.so-drop:hover,.so-file:focus-visible+.so-drop{border-color:var(--ink)}
+.so-drop img{width:72px;height:72px;object-fit:contain;border-radius:10px;background:#fff;flex:0 0 auto}
+.so-drop span{display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:800;font-size:.85rem;flex:0 0 auto}
+.so-drop small{color:var(--text-soft);font-size:.82rem;word-break:break-word}
+.so-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.so .field textarea{width:100%;resize:vertical;font:inherit}
+.co-timeline{margin-top:0}
+@media (max-width:560px){.so-products{grid-template-columns:1fr 1fr}}
+.rc-special{display:grid;gap:8px;margin:0 0 18px;padding:14px 16px;border-radius:14px;background:var(--paper-2)}
+.rc-special p{margin:0}
+.rc-send a{color:var(--accent-text);text-decoration:underline}

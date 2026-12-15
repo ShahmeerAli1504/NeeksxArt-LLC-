@@ -12,7 +12,7 @@ export default function PriceTables({ className = 'price-groups', ...rest }) {
             <div className="price-row" key={p.id}>
               <div>
                 <strong>{p.name}</strong>
-                {p.special ? <em>Special order · email inquiry</em> : <em>No minimum</em>}
+                {p.special ? <em>Special order · order online</em> : <em>No minimum</em>}
               </div>
               <TierTable product={p} />
             </div>

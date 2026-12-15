@@ -57,11 +57,11 @@ export default async function CatalogView({ tab: tabId = 'all' }) {
             <div className="cat-special" id="special">
               <div className="sec-head" style={{ marginBottom: '24px' }}>
                 <div>
-                  <span className="eyebrow">Email inquiry required</span>
+                  <span className="eyebrow">Order online · free mockup first</span>
                   <h2 style={{ marginTop: '14px' }}>Special <span className="script" style={{ textTransform: 'none' }}>orders</span></h2>
                 </div>
                 <p className="lead">
-                  Mirror keychains (Standard or Tap-to-Connect) and pocket mirrors need a quick design consultation before purchase. Tap <b>Request to order</b> to send us your idea, and Neeks will confirm by email.
+                  Mirror keychains (Standard or Tap-to-Connect) and pocket mirrors are ordered on our special order form. Tap <b>Order online</b>, upload your design (or email it after) and pay. We email you a free digital mockup to approve before production starts.
                 </p>
               </div>
               <div className="shop-grid fam-grid">

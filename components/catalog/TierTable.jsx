@@ -19,7 +19,7 @@ export default function TierTable({ product: p }) {
           ))}
         </tbody>
       </table>
-      <p className="tiers-note">All prices + tax. {p.special ? 'Special order: email to order.' : `Order any quantity from 1 to ${MAX_CUSTOM_QTY}; it's priced at the tier it reaches.`}</p>
+      <p className="tiers-note">All prices + tax. {p.special ? 'Special order: order online on the special order form (1–100 pieces; email us for more).' : `Order any quantity from 1 to ${MAX_CUSTOM_QTY}; it's priced at the tier it reaches.`}</p>
     </>
   );
 }

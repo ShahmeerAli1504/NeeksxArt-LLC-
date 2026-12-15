@@ -86,7 +86,7 @@ export default function Checkout() {
   const squareOk = payCfg?.mode === 'square' && !payCfg.error;
 
   // carts saved before custom quantities may hold a quantity that isn't orderable now, and special-order
-  // items are email-only: fix those quietly
+  // items go through /special-order, not the cart: fix those quietly
   useEffect(() => {
     if (!ready) return;
     items.forEach(i => {
@@ -273,6 +273,7 @@ export default function Checkout() {
             </p>
           )}
           {method === 'shipping' && <p className="co-hint co-note">{SHIPPING_SUMMARY.shipping}. {SHIPPING_SUMMARY.free}. {SHIPPING_SUMMARY.time}.</p>}
+          <p className="co-hint co-note co-timeline"><b>Delivery timeline:</b> {CHECKOUT.production}</p>
           <div className="field"><label htmlFor="coL1">Street address <em>*</em></label><input id="coL1" autoComplete="address-line1" value={c.line1} onChange={set('line1')} /></div>
           <div className="field"><label htmlFor="coL2">Apt / suite</label><input id="coL2" autoComplete="address-line2" value={c.line2} onChange={set('line2')} /></div>
           <div className="field-row co-row3">
@@ -419,6 +420,7 @@ export default function Checkout() {
             <dd className="co-x"><Explain lines={[q.tax.explain, 'Tax is charged on products only, not on delivery or shipping']} /></dd>
             <dt className="co-grand">Total</dt><dd className="co-grand">{fmt(q.total)}</dd>
           </dl>
+          <small className="co-fine">{CHECKOUT.production}</small>
           <small className="co-fine">Orders are paid in full at checkout. Ordering {LARGE_ORDER} or more? Email <a href={`mailto:${bigEmail}?subject=${encodeURIComponent('Large order inquiry')}`}>{bigEmail}</a>.</small>
         </div>
       </aside>
