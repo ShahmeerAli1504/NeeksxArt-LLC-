@@ -16,9 +16,9 @@
     "node": ">=20.6"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0",
-    "next": "^16.5.1",
-    "nodemailer": "^10.6.6",
+    "@supabase/supabase-js": "^2.120.1",
+    "next": "^16.5.3",
+    "nodemailer": "^10.6.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1"
